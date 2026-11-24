@@ -3390,3 +3390,20 @@ diisi dari dokumentasi Access):
   Dicek di build produksi.
 - Tombol "Masuk dengan SSO Unila" memang tidak tampil bila `SSO_AKTIF` tidak `true` (bawaan mati, KF-L3). Tangkapan
   layar Adrianne berasal dari server dev dengan `.env` tanpa `SSO_AKTIF`.
+
+### One Data: cek token dengan POST dan batas waktu (24 Nov 2026)
+
+- Adrianne mengisi kredensial WS API myUnila di `.env` dan memberikan dokumentasi OpenAPI "myUnila API Web Service"
+  1.0.0 (276 endpoint, server `https://my.unila.ac.id/gateway/api-service`). Berkas itu tidak masuk repo. Di dalamnya
+  tidak ada `app_key` maupun endpoint SSO: `app_key` milik API Manajemen Akses dan tetap harus diminta ke UPA TIK.
+- Uji langsung (hanya status dan nama field dicetak): login 200 "Berhasil Otentikasi", `GET /v1/sdm/list_sdm` 200.
+  Ketujuh endpoint yang dipakai sinkron ada di dokumentasi.
+- **Galat yang ditemukan:** `check-token` dipanggil dengan `GET` + header Bearer, padahal dokumentasinya
+  `POST` dengan body `{ token_bearer }`. Server membalas 405, sehingga token selalu dianggap tidak sah dan aplikasi
+  login ulang setiap 5 menit. Diperbaiki: POST sesuai dokumentasi, sah hanya bila 2xx dan `success: true`.
+- Server myUnila kadang lambat (satu kali jabat tangan TLS habis waktu 20 detik; uji lain 1,7 detik). Setiap
+  permintaan kini dibatasi 60 detik (`AbortSignal.timeout`), dengan pesan galat tanpa URL, token, atau isi respons.
+- Uji: `lkps-onedata.test.ts` (POST + body check-token, status bukan 2xx → login ulang, batas waktu, galat jaringan).
+  Lint 0 galat, typecheck, unit 295/295, integrasi 163/163.
+- Belum: tarikan data lewat tombol "Tarik Data Terbaru Prodi" di halaman LKPS dan kredensial siapa yang dipakai
+  (Adrianne atau Ghalib).
