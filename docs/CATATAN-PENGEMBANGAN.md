@@ -3427,8 +3427,9 @@ usulan Claude:
 
 | Tahap | Isi | Commit |
 |---|---|---|
-| H1 | Lencana per mahasiswa terlibat (penelitian/PkM); "-" berarti tidak ada | (commit H1–H2) |
-| H2 | Identitas 25 isian; email/laman/tautan SK pendirian di Identitas institusi; tautan SK pembukaan/akreditasi, pengusul, tanggal pengajuan, tahun awal TS di identitas prodi | (commit H1–H2) |
+| H1 | Lencana per mahasiswa terlibat (penelitian/PkM); "-" berarti tidak ada | ce579a9 |
+| H2 | Identitas 25 isian; email/laman/tautan SK pendirian di Identitas institusi; tautan SK pembukaan/akreditasi, pengusul, tanggal pengajuan, tahun awal TS di identitas prodi | ce579a9 |
+| H3 | Ekspor Excel dengan posisi sel templat resmi (Menu, PS, 1-1/1-2/1-3, 2a1, 3a1, 3b, 4, 5, 6a, 7, 8, 9a) | (commit H3) |
 
 **H2, rincian:**
 - Migrasi `20261124065551_fakultas_kontak_sk`: `Fakultas.email`, `laman`, `tautanSkPendirian` (baris DROP INDEX
@@ -3441,3 +3442,23 @@ usulan Claude:
   proyek LED terbaru prodi. Jenis program = nama jenjang ("Sarjana"), seperti kode asal yang menulis jenjang prodi.
 - Halaman identitas LKPS: empat kartu seperti kode asal, tetap hanya baca dengan keterangan tempat mengisinya.
   Nilai bawaan karangan kode asal (alamat, email dekan, "Teknik Informatika") tidak dipakai.
+
+**H3, rincian (ekspor Excel):**
+- Penyusunan sel dipisah ke `lkps/domain/ekspor-lkps.ts` (murni, diuji) dan ditulis oleh `lkps/data/ekspor.ts`.
+  Posisi sel, susunan kolom, dan penanda "V" mengikuti kode asal; `dataEksporLkps` dipakai juga halaman cetak (H4).
+- Tanpa templat (`LKPS_TEMPLAT_EKSPOR` kosong), kode asal menghasilkan workbook kosong. Di sini sheet cadangan dibuat
+  dengan judul kolom dan posisi data yang sama dengan templat; Menu cadangan memberi label di kolom B, sehingga LED
+  tetap membaca `Menu!S73` (akhir TS) dan `Menu!H23` (nama prodi).
+- Diperbaiki dari kode asal: 2a1 dipetakan menurut label TS-4…TS (kode asal mengurutkan teks sehingga TS jatuh ke
+  baris TS-4); `Menu!S73` = 31 Agustus akhir TS (kode asal: tanggal pengusul, padahal LED membacanya sebagai TS);
+  1-1 tidak diisi semua kerja sama bila tidak ada kerja sama pendidikan.
+- Tidak ditulis karena karangan (dibiarkan kosong untuk diisi manual): nomor SK Rektor di 9b, "Roadmap KBK…" di 6a,
+  "Pemberdayaan Teknologi Masyarakat" di 7, 120 lulusan di 8a, "Wajib"/"Inti"/"V"/"RPS Tersedia" di 5a-1, tanggal
+  bawaan, dan nilai bawaan Menu (alamat, email dekan, "Teknik Informatika", "Baik Sekali"). Prestasi 8b1/8b2 menulis
+  tahun (kode asal: `<tahun>-01-01`).
+- PS memuat semua prodi UPPS (seperti kode asal) dengan nomor SK dan masa berlaku dari riwayat akreditasi dan jumlah
+  mahasiswa saat TS dari 2a1 prodi itu (kode asal: "-" dan kolom jumlah mahasiswa yang tidak disimpan).
+- Uji: `ekspor-lkps.test.ts` (unit) dan `tests/integrasi/lkps-ekspor.test.ts` (ekspor dibaca balik dengan ExcelJS).
+- Contoh hasil cetak Ghalib dari Adrianne: `D:\Skripsi\LKPS LAM Teknik – Sistem Informasi Akreditasi.pdf` (16
+  halaman: halaman muka, identitas pengusul, daftar prodi UPPS, tim penyusun, tabel kriteria, pengesahan). Judul kolom
+  PS mengikuti contoh itu.
