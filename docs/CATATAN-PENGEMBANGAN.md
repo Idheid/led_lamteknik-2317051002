@@ -3431,7 +3431,7 @@ usulan Claude:
 | H2 | Identitas 25 isian; email/laman/tautan SK pendirian di Identitas institusi; tautan SK pembukaan/akreditasi, pengusul, tanggal pengajuan, tahun awal TS di identitas prodi | ce579a9 |
 | H3 | Ekspor Excel dengan posisi sel templat resmi (Menu, PS, 1-1/1-2/1-3, 2a1, 3a1, 3b, 4, 5, 6a, 7, 8, 9a) | 0bbd17b |
 | H4 | Halaman cetak PDF `/cetak-lkps`; kartu "Dokumen laporan PDF" di halaman ekspor (menu menjadi "Ekspor Excel & PDF") | 7fcab27 |
-| H5 | Sinkron One Data di worker dengan progres, per bagian atau semua; mahasiswa per angkatan dan Litabmas (penelitian/PkM) | (commit H5) |
+| H5 | Sinkron One Data di worker dengan progres, per bagian atau semua; mahasiswa per angkatan dan Litabmas (penelitian/PkM) | 800a06e |
 
 **H2, rincian:**
 - Migrasi `20261124065551_fakultas_kontak_sk`: `Fakultas.email`, `laman`, `tautanSkPendirian` (baris DROP INDEX
