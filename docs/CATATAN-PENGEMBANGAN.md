@@ -3407,3 +3407,37 @@ diisi dari dokumentasi Access):
   Lint 0 galat, typecheck, unit 295/295, integrasi 163/163.
 - Belum: tarikan data lewat tombol "Tarik Data Terbaru Prodi" di halaman LKPS dan kredensial siapa yang dipakai
   (Adrianne atau Ghalib).
+
+## Ikut kode Ghalib terbaru (24 November 2026)
+
+Ghalib memperbarui repo LKPS (`Achmadghalib725/LKPS_LAM-TEKNIK@184595f`, 22 Nov 2026, satu commit sejak `c718eff`):
+ekspor Excel ditulis ulang mengikuti baris templat resmi, halaman cetak PDF, identitas 25 isian, sinkron mahasiswa
+per angkatan dan Litabmas (penelitian/PkM asli), serta lencana mahasiswa terlibat. Branch `sinkron-ghalib` dari
+`tamu-sso`.
+
+**Keputusan Adrianne (24 Nov):** ikuti kode Ghalib karena Adrianne tidak menguasai rincian LKPS; poin A dan B memakai
+usulan Claude:
+- A: isian identitas PT/UPPS milik Identitas institusi (Admin UPPS) dan isian prodi milik identitas prodi (Tim Prodi),
+  bukan satu baris global seperti kode asal (`id: 'default-pt'` untuk semua prodi);
+- B: angkatan kohort mahasiswa dihitung dari tahun TS, bukan tahun tetap 2020–2024;
+- templat Excel resmi belum ada, jadi ekspor tetap memakai workbook cadangan bila `LKPS_TEMPLAT_EKSPOR` kosong;
+- arahan Pak Tris dalam pertemuan 24 Nov (belum ditranskrip, disampaikan Adrianne): sinkron bisa per bagian atau
+  semua sekaligus, dan bila lama harus ada progres seperti penyusunan narasi LED. Transkrip "Tris 5 bagian 3" baris
+  10: sinkron "langsung ngambil semua, tapi… jangan sering-sering".
+
+| Tahap | Isi | Commit |
+|---|---|---|
+| H1 | Lencana per mahasiswa terlibat (penelitian/PkM); "-" berarti tidak ada | (commit H1–H2) |
+| H2 | Identitas 25 isian; email/laman/tautan SK pendirian di Identitas institusi; tautan SK pembukaan/akreditasi, pengusul, tanggal pengajuan, tahun awal TS di identitas prodi | (commit H1–H2) |
+
+**H2, rincian:**
+- Migrasi `20261124065551_fakultas_kontak_sk`: `Fakultas.email`, `laman`, `tautanSkPendirian` (baris DROP INDEX
+  HNSW/BM25 dihapus). Isian prodi baru disimpan di `Prodi.identitas` (JSON) lewat `skemaIdentitasProdi`, jadi tampil
+  juga di form Identitas prodi LED dan Program studi.
+- Aturan identitas pengusul dipindah dari `led/domain/halaman-muka.ts` ke `bersama/domain/identitas-pengusul.ts`
+  (LED mengimpornya lewat ekspor ulang) supaya LKPS memakai aturan yang sama tanpa melanggar batas modul. Email dan
+  laman institusi kini menjadi cadangan email/laman prodi (juga di halaman muka LED).
+- `lkps/domain/identitas-lkps.ts`: nama isian keluaran sama dengan kode asal. Tahun TS = isian prodi, bila kosong TS
+  proyek LED terbaru prodi. Jenis program = nama jenjang ("Sarjana"), seperti kode asal yang menulis jenjang prodi.
+- Halaman identitas LKPS: empat kartu seperti kode asal, tetap hanya baca dengan keterangan tempat mengisinya.
+  Nilai bawaan karangan kode asal (alamat, email dekan, "Teknik Informatika") tidak dipakai.

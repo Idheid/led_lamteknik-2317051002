@@ -39,6 +39,9 @@ export default async function HalamanInstitusi() {
           skPendirian: f?.skPendirian ?? "",
           tanggalSkPendirian: f?.tanggalSkPendirian ?? "",
           pejabatSkPendirian: f?.pejabatSkPendirian ?? "",
+          email: f?.email ?? "",
+          laman: f?.laman ?? "",
+          tautanSkPendirian: f?.tautanSkPendirian ?? "",
         }}
       />
     </ShellBersama>

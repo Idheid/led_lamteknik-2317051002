@@ -4,6 +4,7 @@
 // src/app/(dashboard)/pkm/page.tsx (dua halaman yang isinya sama kecuali teks dan alamat API).
 // Gabung LKPS G7: digabung menjadi satu komponen dengan komponen LED (Table, Dialog, Field, AlertDialog, toast).
 // Isi kartu hitungan, kolom tabel, isian, dan aksi API (save/delete) tidak berubah.
+// Ghalib @184595f: setiap mahasiswa terlibat tampil sebagai lencana sendiri; "-" berarti tidak ada.
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -18,6 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import RoleNotice, { useModulePermission } from "@/modules/lkps/komponen/bersama/pemberitahuan-peran";
 import { kirimLkps } from "@/modules/lkps/komponen/bersama/kirim";
+import { daftarMahasiswaTerlibat } from "@/modules/lkps/domain/mahasiswa-terlibat";
 import { Angka, BarisAngka, KartuHitung, KartuTabel, KosongArahan, TombolHapus } from "@/modules/lkps/komponen/bersama/ui-lkps";
 
 interface BarisPenelitian {
@@ -81,7 +83,7 @@ export function HalamanPenelitianDosen({ jenis }: { jenis: keyof typeof TEKS }) 
   }
 
   const ubah = (p: Partial<BarisPenelitian>) => setEditing((e) => (e ? { ...e, ...p } : e));
-  const terlibat = list.filter((p) => (p.mahasiswaTerlibat ?? "").trim().length > 0).length;
+  const terlibat = list.filter((p) => daftarMahasiswaTerlibat(p.mahasiswaTerlibat).length > 0).length;
   const baru = editing ? editing.id.startsWith("temp_") : true;
 
   return (
@@ -130,7 +132,15 @@ export function HalamanPenelitianDosen({ jenis }: { jenis: keyof typeof TEKS }) 
                   <TableCell className="pl-6 text-muted-foreground">{i + 1}</TableCell>
                   <TableCell className="max-w-80 font-medium whitespace-normal">{r.judul}</TableCell>
                   <TableCell>{r.namaDosen}</TableCell>
-                  <TableCell className="max-w-60 whitespace-normal">{r.mahasiswaTerlibat || <span className="text-muted-foreground">Tidak ada</span>}</TableCell>
+                  <TableCell className="max-w-60 whitespace-normal">
+                    {daftarMahasiswaTerlibat(r.mahasiswaTerlibat).length ? (
+                      <div className="flex flex-wrap gap-1">
+                        {daftarMahasiswaTerlibat(r.mahasiswaTerlibat).map((nama, i) => (
+                          <Badge key={i} variant="secondary" className="h-auto whitespace-normal text-left">{nama}</Badge>
+                        ))}
+                      </div>
+                    ) : <span className="text-muted-foreground">Tidak ada</span>}
+                  </TableCell>
                   <TableCell className="tabular-nums">{r.tahun}</TableCell>
                   {canEdit && (
                     <TableCell className="pr-6 text-right whitespace-nowrap">

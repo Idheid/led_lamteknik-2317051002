@@ -40,6 +40,10 @@ export const skemaFakultas = z.object({
   skPendirian: teksOpsional(),
   tanggalSkPendirian: teksOpsional(40),
   pejabatSkPendirian: teksOpsional(160),
+  // Ghalib @184595f (sheet Menu LKPS): email/laman institusi (cadangan email/laman prodi) dan tautan salinan SK
+  email: teksOpsional(120),
+  laman: teksOpsional(200),
+  tautanSkPendirian: teksOpsional(500),
 });
 export type MasukanFakultas = z.input<typeof skemaFakultas>;
 
@@ -63,6 +67,19 @@ export const skemaIdentitasProdi = z.object({
   telepon: teksOpsional(60),
   email: teksOpsional(120),
   laman: teksOpsional(200),
+  // Ghalib @184595f (identitas LKPS, sheet Menu): tautan salinan SK (Lampiran 2 dan 3), pengusul, dan tahun TS
+  tautanSkPembukaan: teksOpsional(500),
+  tautanSkAkreditasi: teksOpsional(500),
+  namaPengusul: teksOpsional(160),
+  tanggalPengusul: z.string().trim()
+    .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Tanggal tidak valid (TTTT-BB-HH).")
+    .nullish()
+    .transform((v) => (v ? v : null)),
+  /** Tahun awal TS, mis. 2025 berarti TS = 2025/2026 (sama dengan TS proyek LED). Kosong → TS LED terbaru prodi. */
+  tsTahunMulai: z.string().trim()
+    .refine((v) => v === "" || (/^\d{4}$/.test(v) && Number(v) >= 2000 && Number(v) <= 2100), "Tahun TS tidak valid (contoh: 2025).")
+    .nullish()
+    .transform((v) => (v ? v : null)),
 });
 export type IdentitasProdi = z.output<typeof skemaIdentitasProdi>;
 

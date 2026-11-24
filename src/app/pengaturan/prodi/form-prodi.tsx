@@ -29,6 +29,12 @@ export const KOLOM_IDENTITAS: { name: KunciIdentitas; label: string; contoh?: st
   { name: "telepon", label: "Telepon" },
   { name: "email", label: "Email prodi" },
   { name: "laman", label: "Laman prodi", lebar: true },
+  // Ghalib @184595f: isian identitas LKPS (sheet Menu dan lampiran)
+  { name: "tautanSkPembukaan", label: "Tautan salinan SK pembukaan prodi (Lampiran 2 LKPS)", contoh: "contoh: https://drive.google.com/…", lebar: true },
+  { name: "tautanSkAkreditasi", label: "Tautan salinan SK akreditasi terakhir (Lampiran 3 LKPS)", contoh: "contoh: https://drive.google.com/…", lebar: true },
+  { name: "namaPengusul", label: "Nama pengusul (pimpinan UPPS/Dekan)", contoh: "contoh: Dr. Eng. Helmy Fitriawan, S.T., M.Sc." },
+  { name: "tanggalPengusul", label: "Tanggal pengajuan LKPS", contoh: "TTTT-BB-HH, contoh: 2026-03-01" },
+  { name: "tsTahunMulai", label: "Tahun awal TS LKPS", contoh: "contoh: 2025 (TS = 2025/2026); kosong = TS LED terbaru" },
 ];
 
 export function FormProdi({ id, awal }: { id?: string; awal: MasukanProdi }) {

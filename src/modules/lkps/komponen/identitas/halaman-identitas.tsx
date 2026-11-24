@@ -6,6 +6,8 @@
 // Perbedaan tampilan: identitas hanya baca ditampilkan sebagai daftar data (bukan isian nonaktif); kolom "Jumlah
 // mahasiswa aktif" dibuang (tidak disimpan, keputusan G0 no. 4); tombol "Upload TTD" kini benar-benar mengunggah
 // gambar tanda tangan ke bukti prodi (kode asal: tombol tanpa aksi). Perilaku simpan sama: ganti semua tim penyusun.
+// Ghalib @184595f: identitas dibagi empat kelompok seperti kode asal (PT & prodi, legalitas SK, akreditasi &
+// penerimaan, pengesahan & tahun TS); tetap hanya baca, diisi di Identitas institusi dan Identitas prodi.
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -22,21 +24,69 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { namaJenjang } from "@/modules/bersama/domain/jenjang";
+import type { IdentitasLkps } from "@/modules/lkps/domain/identitas-lkps";
 import RoleNotice, { useModulePermission } from "@/modules/lkps/komponen/bersama/pemberitahuan-peran";
 import { useInfoLkps } from "@/modules/lkps/komponen/bersama/konteks";
 import { kirimLkps } from "@/modules/lkps/komponen/bersama/kirim";
 
-interface IdentitasPT {
-  namaPT: string;
-  namaUPPS: string;
-  jenisProgram: string;
-  namaProdi: string;
-  alamat: string;
-  noSkPendirianPT: string | null;
-  tanggalSkPT: string | null;
-  noSkPembukaanPS: string | null;
-  tanggalSkPS: string | null;
-}
+type IdentitasPT = Omit<IdentitasLkps, "tsTahunMulai" | "asalTs"> & { asalTs: IdentitasLkps["asalTs"] };
+
+type Isian = { label: string; kunci: keyof IdentitasPT; jenis?: "tanggal" | "tautan"; lebar?: boolean; milik: "institusi" | "prodi" | "riwayat" };
+
+// Urutan dan judul kelompok mengikuti halaman identitas kode asal (empat kartu)
+const KELOMPOK: { judul: string; isian: Isian[] }[] = [
+  {
+    judul: "1. Identitas perguruan tinggi & program studi",
+    isian: [
+      { label: "Perguruan tinggi", kunci: "namaPT", milik: "institusi" },
+      { label: "Unit Pengelola Program Studi (UPPS)", kunci: "namaUPPS", milik: "institusi" },
+      { label: "Jenis program", kunci: "jenisProgram", milik: "prodi" },
+      { label: "Nama program studi", kunci: "namaProdi", milik: "prodi" },
+      { label: "Alamat kampus", kunci: "alamat", lebar: true, milik: "prodi" },
+      { label: "Kota/Kabupaten", kunci: "kota", milik: "institusi" },
+      { label: "Kode pos", kunci: "kodePos", milik: "institusi" },
+      { label: "Nomor telepon", kunci: "telepon", milik: "prodi" },
+      { label: "E-mail resmi", kunci: "email", milik: "prodi" },
+      { label: "Website", kunci: "website", jenis: "tautan", milik: "prodi" },
+    ],
+  },
+  {
+    judul: "2. Legalitas SK pendirian PT & pembukaan PS",
+    isian: [
+      { label: "Nomor SK pendirian PT", kunci: "noSkPendirianPT", milik: "institusi" },
+      { label: "Tanggal SK pendirian PT", kunci: "tanggalSkPT", jenis: "tanggal", milik: "institusi" },
+      { label: "Pejabat penandatangan SK PT", kunci: "pejabatSkPendirianPT", milik: "institusi" },
+      { label: "Salinan SK pendirian PT (Lampiran 1)", kunci: "fileSkPendirianPT", jenis: "tautan", lebar: true, milik: "institusi" },
+      { label: "Nomor SK pembukaan PS", kunci: "noSkPembukaanPS", milik: "prodi" },
+      { label: "Tanggal SK pembukaan PS", kunci: "tanggalSkPS", jenis: "tanggal", milik: "prodi" },
+      { label: "Pejabat penandatangan SK PS", kunci: "pejabatSkPembukaanPS", milik: "prodi" },
+      { label: "Salinan SK pembukaan PS (Lampiran 2)", kunci: "fileSkPembukaanPS", jenis: "tautan", lebar: true, milik: "prodi" },
+    ],
+  },
+  {
+    judul: "3. Status akreditasi PS & penerimaan mahasiswa",
+    isian: [
+      { label: "Tahun pertama kali menerima mahasiswa", kunci: "tahunPertama", milik: "prodi" },
+      { label: "Peringkat terbaru akreditasi PS", kunci: "peringkatAkreditasi", milik: "riwayat" },
+      { label: "Nomor SK BAN-PT/LAM", kunci: "nomorSkAkreditasi", milik: "riwayat" },
+      { label: "Salinan SK akreditasi terakhir (Lampiran 3)", kunci: "fileSkAkreditasi", jenis: "tautan", lebar: true, milik: "prodi" },
+    ],
+  },
+  {
+    judul: "4. Pengesahan pengusul & tahun TS",
+    isian: [
+      { label: "Nama pengusul (pimpinan UPPS/Dekan)", kunci: "namaPengusul", milik: "prodi" },
+      { label: "Tanggal pengajuan", kunci: "tanggalPengusul", jenis: "tanggal", milik: "prodi" },
+      { label: "Tahun akademik TS", kunci: "tahunTS", milik: "prodi" },
+    ],
+  },
+];
+
+const LABEL_MILIK: Record<Isian["milik"], string> = {
+  institusi: "Identitas institusi",
+  prodi: "Identitas prodi",
+  riwayat: "Riwayat akreditasi",
+};
 
 interface ProdiRow {
   id: string;
@@ -58,8 +108,21 @@ const fmtTanggal = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZon
 
 function tanggal(v: string | null): string | null {
   if (!v) return null;
+  // hanya TTTT-BB-HH yang diformat; teks bebas ("23 September 1965") ditampilkan apa adanya
+  if (!/^\d{4}-\d{2}-\d{2}/.test(v)) return v;
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? v : fmtTanggal.format(d);
+}
+
+function nilaiIsian(identitas: IdentitasPT, x: Isian): ReactNode {
+  const v = identitas[x.kunci];
+  if (typeof v !== "string" || !v) return null;
+  if (x.jenis === "tanggal") return tanggal(v);
+  if (x.jenis === "tautan" && /^https?:\/\//i.test(v)) {
+    return <a href={v} target="_blank" rel="noreferrer" className="break-all text-primary underline-offset-4 hover:underline">{v}</a>;
+  }
+  if (x.kunci === "tahunTS" && identitas.asalTs === "led") return <>{v} <span className="font-normal text-muted-foreground">(dari TS proyek LED)</span></>;
+  return v;
 }
 
 function Data({ label, children }: { label: string; children: ReactNode }) {
@@ -165,30 +228,28 @@ export default function HalamanIdentitas() {
           <TabsTrigger value="tim"><Users aria-hidden />Tim Penyusun</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="identitas">
-          <Card>
-            <CardHeader>
-              <CardTitle>Data identitas PT & UPPS</CardTitle>
-              <CardDescription>Sesuai SK pendirian dari Kemendikbudristek.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {memuat || !identitas ? (
-                <Skeleton className="h-32 w-full" />
-              ) : (
+        <TabsContent value="identitas" className="flex flex-col gap-4">
+          {memuat || !identitas ? (
+            <Card><CardContent><Skeleton className="h-32 w-full" /></CardContent></Card>
+          ) : KELOMPOK.map((k) => (
+            <Card key={k.judul}>
+              <CardHeader>
+                <CardTitle>{k.judul}</CardTitle>
+                <CardDescription>
+                  Diisi di {[...new Set(k.isian.map((x) => LABEL_MILIK[x.milik]))].join(", ")}.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
                 <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <Data label="Nama perguruan tinggi">{identitas.namaPT}</Data>
-                  <Data label="Nama UPPS (fakultas/departemen)">{identitas.namaUPPS}</Data>
-                  <Data label="Nama program studi">{identitas.namaProdi}</Data>
-                  <Data label="Jenis program">{identitas.jenisProgram}</Data>
-                  <Data label="No. SK pendirian PT">{identitas.noSkPendirianPT}</Data>
-                  <Data label="Tanggal SK pendirian PT">{tanggal(identitas.tanggalSkPT)}</Data>
-                  <Data label="No. SK pembukaan prodi">{identitas.noSkPembukaanPS}</Data>
-                  <Data label="Tanggal SK pembukaan prodi">{tanggal(identitas.tanggalSkPS)}</Data>
-                  <div className="sm:col-span-2 lg:col-span-3"><Data label="Alamat perguruan tinggi">{identitas.alamat}</Data></div>
+                  {k.isian.map((x) => (
+                    <div key={x.kunci} className={x.lebar ? "sm:col-span-2 lg:col-span-3" : undefined}>
+                      <Data label={x.label}>{nilaiIsian(identitas, x)}</Data>
+                    </div>
+                  ))}
                 </dl>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          ))}
         </TabsContent>
 
         <TabsContent value="prodi">

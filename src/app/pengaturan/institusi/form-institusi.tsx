@@ -26,12 +26,14 @@ const GRUP: { judul: string; deskripsi: string; kolom: Kolom[]; status?: boolean
   },
   {
     judul: "Alamat dan kontak UPPS",
-    deskripsi: "Cadangan bila alamat atau telepon prodi belum diisi Tim Prodi.",
+    deskripsi: "Cadangan bila alamat, telepon, email, atau laman prodi belum diisi Tim Prodi.",
     kolom: [
       { name: "alamat", label: "Alamat", lebar: true },
       { name: "kota", label: "Kota/Kabupaten kedudukan", contoh: "contoh: Bandar Lampung" },
       { name: "kodePos", label: "Kode pos", contoh: "contoh: 35145" },
       { name: "telepon", label: "Nomor telepon" },
+      { name: "email", label: "Email UPPS", contoh: "contoh: dekan@eng.unila.ac.id" },
+      { name: "laman", label: "Laman UPPS", contoh: "contoh: https://eng.unila.ac.id" },
     ],
   },
   {
@@ -41,6 +43,7 @@ const GRUP: { judul: string; deskripsi: string; kolom: Kolom[]; status?: boolean
       { name: "skPendirian", label: "Nomor SK pendirian PT" },
       { name: "tanggalSkPendirian", label: "Tanggal SK pendirian PT", contoh: "contoh: 23 September 1965" },
       { name: "pejabatSkPendirian", label: "Pejabat penandatangan SK", contoh: "contoh: Presiden Republik Indonesia", lebar: true },
+      { name: "tautanSkPendirian", label: "Tautan salinan SK pendirian PT (Lampiran 1 LKPS)", contoh: "contoh: https://drive.google.com/…", lebar: true },
     ],
   },
 ];

@@ -129,6 +129,10 @@ model Fakultas {
   skPendirian        String?
   tanggalSkPendirian String?
   pejabatSkPendirian String?
+  // Ghalib @184595f (24 Nov 2026): isian sheet Menu LKPS; email dan laman institusi menjadi cadangan email/laman prodi
+  email              String?
+  laman              String?
+  tautanSkPendirian  String? // tautan/lokasi salinan SK pendirian PT (Lampiran 1)
   updatedAt       DateTime @updatedAt
 }
 
