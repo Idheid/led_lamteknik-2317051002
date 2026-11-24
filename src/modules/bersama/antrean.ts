@@ -29,7 +29,8 @@ export const ANTREAN = {
   cadangan: "cadangan-harian",
   // L2 (2 Nov 2026): pengingat akreditasi berakhir 18/12/6 bulan, setiap hari
   pengingatAkreditasi: "pengingat-akreditasi",
-  // modul LKPS (src/worker/lkps.ts): tambahkan di sini dengan awalan "lkps-", misalnya impor: "lkps-impor-excel"
+  // modul LKPS (src/worker/lkps.ts), awalan "lkps-". Ikut Ghalib H5 (24 Nov 2026): sinkron One Data dengan progres
+  lkpsSinkron: "lkps-sinkron-onedata",
 } as const;
 
 export type NamaAntrean = (typeof ANTREAN)[keyof typeof ANTREAN];
@@ -48,7 +49,9 @@ export async function siapkanAntrean(bos: PgBoss): Promise<void> {
   for (const nama of Object.values(ANTREAN)) {
     // generate dan ekstraksi instrumen mengatur ulang sendiri (kunci habis, batas per menit); tidak diulang otomatis.
     // Cadangan mencatat sendiri kegagalannya; diulang sekali saja (jadwal berikutnya besok).
-    const opsi = nama === ANTREAN.generate || nama === ANTREAN.instrumen || nama === ANTREAN.skorRubrik || nama === ANTREAN.periksaBagian ? { retryLimit: 0 }
+    // sinkron One Data mencatat sendiri kegagalannya di LkpsTugasSinkron; tidak diulang otomatis
+    const opsi = nama === ANTREAN.generate || nama === ANTREAN.instrumen || nama === ANTREAN.skorRubrik || nama === ANTREAN.periksaBagian
+      || nama === ANTREAN.lkpsSinkron ? { retryLimit: 0 }
       : nama === ANTREAN.cadangan ? { retryLimit: 1, retryDelay: 600 }
       : { retryLimit: 2, retryDelay: 30, retryBackoff: true };
     await bos.createQueue(nama, opsi);

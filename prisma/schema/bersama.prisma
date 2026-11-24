@@ -149,6 +149,7 @@ model Prodi {
   riwayatAkreditasi RiwayatAkreditasi[] // L1 (2 Nov 2026): sumber tanggal berakhir, peringkat, dan nomor SK
   // Gabung LKPS G3: relasi balik data modul LKPS (lkps.prisma); hanya relasi skema, bukan impor kode antarmodul
   lkpsTimPenyusun LkpsTimPenyusun[]
+  lkpsTugasSinkron LkpsTugasSinkron[]
   lkpsKerjasama LkpsKerjasama[]
   lkpsSeleksiMahasiswaBaru LkpsSeleksiMahasiswaBaru[]
   lkpsMahasiswaAsing LkpsMahasiswaAsing[]

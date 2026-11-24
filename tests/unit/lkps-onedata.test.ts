@@ -153,7 +153,7 @@ test("rute sinkron: jalankanRute + prodi aktif, 503 bila mati; halaman impor men
   assert.match(rute, /status: 503/);
   const halaman = readFileSync(join(akar, "src/app/lkps/impor/page.tsx"), "utf8");
   assert.match(halaman, /oneDataAktif=\{oneDataAktif\(\)\}/);
-  const komponen = readFileSync(join(akar, "src/modules/lkps/komponen/impor/halaman-impor.tsx"), "utf8");
+  const komponen = readFileSync(join(akar, "src/modules/lkps/komponen/impor/panel-sinkron.tsx"), "utf8");
   assert.match(komponen, /disabled=\{syncLoading \|\| !oneDataAktif/);
   assert.match(komponen, /Sinkron One Data belum diaktifkan/);
 });

@@ -7,21 +7,22 @@
 // Perbedaan: pratinjau 3 baris pertama tampil sebagai tabel (asal: JSON mentah); format .xls tidak ditawarkan lagi
 // (pembaca G4 memakai exceljs: xlsx, csv, json); tombol sinkron/ekstraksi/terapkan hanya untuk Tim Prodi (penulis
 // isian kriteria), peran lain melihat pemberitahuan hanya baca.
+// Ikut Ghalib H5 (24 Nov 2026): kartu sinkron dipindah ke panel-sinkron.tsx (per bagian, progres dari worker).
 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { AlertCircle, CheckCircle2, Database, FileSpreadsheet, Globe2, Loader2, RefreshCw, UploadCloud } from "lucide-react";
+import { CheckCircle2, Database, FileSpreadsheet, Loader2, UploadCloud } from "lucide-react";
 import { JudulHalaman } from "@/components/judul-halaman";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import RoleNotice, { useModulePermission } from "@/modules/lkps/komponen/bersama/pemberitahuan-peran";
 import { kirimLkps } from "@/modules/lkps/komponen/bersama/kirim";
+import { PanelSinkron } from "@/modules/lkps/komponen/impor/panel-sinkron";
 
 interface HasilEkstraksi {
   domain: string;
@@ -29,11 +30,6 @@ interface HasilEkstraksi {
   tabelTarget: string;
   recordsProcessed: number;
   items: Record<string, unknown>[];
-}
-
-interface HasilSinkron {
-  message?: string;
-  details?: Record<string, string>;
 }
 
 const DOMAIN = [
@@ -54,24 +50,9 @@ export default function HalamanImpor({ oneDataAktif }: { oneDataAktif: boolean }
   const [file, setFile] = useState<File | null>(null);
   const [domain, setDomain] = useState("auto");
   const [loading, setLoading] = useState(false);
-  const [syncLoading, setSyncLoading] = useState(false);
   const [applyLoading, setApplyLoading] = useState(false);
   const [result, setResult] = useState<HasilEkstraksi | null>(null);
-  const [syncResult, setSyncResult] = useState<HasilSinkron | null>(null);
   const [applySuccess, setApplySuccess] = useState<string | null>(null);
-
-  async function sinkron() {
-    setSyncLoading(true);
-    setSyncResult(null);
-    try {
-      const res = await kirimLkps("/api/lkps/onedata/sinkron", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain: "all" }),
-      });
-      if (res.ok) setSyncResult(await res.json());
-    } finally {
-      setSyncLoading(false);
-    }
-  }
 
   async function ekstrak(e: FormEvent) {
     e.preventDefault();
@@ -121,43 +102,7 @@ export default function HalamanImpor({ oneDataAktif }: { oneDataAktif: boolean }
       />
       <RoleNotice module="kerjasama" customMessage="Impor dan sinkron One Data menulis isian kriteria, jadi hanya dapat dijalankan Tim Prodi." />
 
-      <Card className="border-primary/20 bg-primary/[0.03]">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Globe2 className="size-4 text-primary" aria-hidden />Sinkron langsung dari One Data (per prodi)</CardTitle>
-          <CardDescription>
-            Hanya menarik data milik program studi aktif dan hanya saat tombol ditekan (tidak berjalan otomatis).
-          </CardDescription>
-          <CardAction>
-            <Button
-              onClick={() => void sinkron()} disabled={syncLoading || !oneDataAktif || !canEdit}
-              title={oneDataAktif ? undefined : "Sinkron One Data belum diaktifkan"}
-            >
-              <RefreshCw className={syncLoading ? "animate-spin" : undefined} aria-hidden />
-              {syncLoading ? "Menghubungkan ke One Data…" : "Tarik data terbaru prodi"}
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 text-sm">
-          {!oneDataAktif && (
-            <p role="status" className="font-medium">Sinkron One Data belum diaktifkan. Impor berkas di bawah tetap bisa dipakai.</p>
-          )}
-          <p className="flex items-start gap-2 text-muted-foreground">
-            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-            One Data hanya menyediakan data teks. Berkas fisik (PDF MoU, SK, sertifikat, RPS) tetap diunggah di halaman kriteria masing-masing.
-          </p>
-          {syncResult && (
-            <Alert>
-              <CheckCircle2 aria-hidden />
-              <AlertTitle>{syncResult.message}</AlertTitle>
-              <AlertDescription>
-                <ul className="list-disc pl-5">
-                  {Object.entries(syncResult.details ?? {}).map(([k, v]) => <li key={k}>{v}</li>)}
-                </ul>
-              </AlertDescription>
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
+      <PanelSinkron oneDataAktif={oneDataAktif} canEdit={canEdit} />
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>

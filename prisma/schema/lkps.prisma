@@ -459,3 +459,28 @@ model LkpsIsianTabel {
   @@index([prodiId])
   @@map("lkps_isian_tabel")
 }
+
+// ─── SINKRON ONE DATA (tugas worker) ─────────────────────────
+
+// Ikut Ghalib H5 (24 Nov 2026): sinkron One Data berjalan di worker dengan progres, seperti penyusunan narasi LED
+// (arahan Pak Tris 24 Nov: per bagian atau semua sekaligus; bila lama ada progresnya).
+model LkpsTugasSinkron {
+  id          String    @id @default(cuid())
+  prodiId     String
+  prodi       Prodi     @relation(fields: [prodiId], references: [id], onDelete: Cascade)
+  domain      String    // all, sdm, kerjasama, pendidikan, tracer, prestasi, mahasiswa, litabmas
+  status      String    @default("antre") // antre, berjalan, selesai, gagal, dibatalkan
+  totalLangkah Int      @default(0)
+  langkahKe   Int       @default(0)
+  persen      Int       @default(0)
+  sedang      String?   // keterangan langkah berjalan, mis. "Litabmas: dosen 5 dari 28"
+  hasil       Json?     // { message, details, stats } seperti respons sinkron kode asal
+  pesan       String?
+  dibuatOlehId String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  selesaiPada DateTime?
+
+  @@index([prodiId, createdAt])
+  @@map("lkps_tugas_sinkron")
+}

@@ -3430,7 +3430,8 @@ usulan Claude:
 | H1 | Lencana per mahasiswa terlibat (penelitian/PkM); "-" berarti tidak ada | ce579a9 |
 | H2 | Identitas 25 isian; email/laman/tautan SK pendirian di Identitas institusi; tautan SK pembukaan/akreditasi, pengusul, tanggal pengajuan, tahun awal TS di identitas prodi | ce579a9 |
 | H3 | Ekspor Excel dengan posisi sel templat resmi (Menu, PS, 1-1/1-2/1-3, 2a1, 3a1, 3b, 4, 5, 6a, 7, 8, 9a) | 0bbd17b |
-| H4 | Halaman cetak PDF `/cetak-lkps`; kartu "Dokumen laporan PDF" di halaman ekspor (menu menjadi "Ekspor Excel & PDF") | (commit H4) |
+| H4 | Halaman cetak PDF `/cetak-lkps`; kartu "Dokumen laporan PDF" di halaman ekspor (menu menjadi "Ekspor Excel & PDF") | 7fcab27 |
+| H5 | Sinkron One Data di worker dengan progres, per bagian atau semua; mahasiswa per angkatan dan Litabmas (penelitian/PkM) | (commit H5) |
 
 **H2, rincian:**
 - Migrasi `20261124065551_fakultas_kontak_sk`: `Fakultas.email`, `laman`, `tautanSkPendirian` (baris DROP INDEX
@@ -3476,3 +3477,36 @@ usulan Claude:
 - Cek browser (dev port 3000 milik Adrianne, akun uji sementara Tim Prodi S1 Teknik Informatika, dihapus sesudahnya):
   halaman ekspor dua kartu, `/cetak-lkps` tampil tanpa galat konsol, halaman identitas empat kartu.
 - Uji: `lkps-ekspor.test.ts` (data cetak dengan tim penyusun; Tim Prodi prodi lain ditolak).
+
+**H5, rincian (sinkron dengan progres):**
+- Tabel `LkpsTugasSinkron` (migrasi `lkps_tugas_sinkron`) dan antrean `lkps-sinkron-onedata` (pg-boss, tanpa ulang
+  otomatis, satu tugas sekali jalan). `POST /api/lkps/onedata/sinkron { domain }` membuat tugas (202), `GET` membaca
+  tugas terbaru prodi (progres/hasil), `DELETE` membatalkan. Satu tugas berjalan per prodi.
+- Worker (`src/worker/lkps.ts`, `lkps/proses/sinkron-onedata.ts`) menyimpan progres paling sering sekali per detik
+  (langkah ke-n dari total, persen, keterangan "Litabmas: dosen 2 dari 30, kegiatan 7 dari 20"); setiap simpan juga
+  memeriksa pembatalan. Tugas yang terputus saat worker mati dikirim ulang ketika worker hidup lagi.
+- Halaman Impor One Data: pilihan bagian (Semua, Dosen, Kerja sama, Mahasiswa, Mata kuliah, Penelitian & PkM, Tracer),
+  progres dipantau setiap 3 detik seperti banner antrean LED, tombol Batalkan, ringkasan hasil terakhir.
+- Mahasiswa (Ghalib @184595f): `list_mahasiswa` tidak punya status aktif (dicek ke API asli, hanya nama field);
+  jumlah per angkatan dari `meta.total` dengan saringan `angkatan` (1 permintaan per angkatan per id_sms; S1 TI punya
+  1.263 mahasiswa, kode asal yang menelusuri paling banyak 600 akan terpotong). Aktif = 4 angkatan terakhir (rumus
+  kode asal). Isian manual (daya tampung, pendaftar, lulus seleksi, transfer) tidak ditimpa. Tanpa tahun TS: tidak
+  menulis apa pun dan memberi arahan.
+- Litabmas (Ghalib @184595f): dosen dari `penugasan_sdm`, kegiatan dari `list_sdm_anggota_litabmas` (20 per dosen),
+  detail `litabmas`, mahasiswa dari `list_pd_anggota_litabmas` dan `nm_pd` baris detail (pada uji API asli
+  `list_pd_anggota_litabmas` kosong). Kegiatan tanpa tahun dilewati (kode asal: 2024). Jeda 40/30 ms seperti kode asal.
+- Cek browser (dev, prodi uji sementara "Teknik Informatika (uji sinkron)" dengan id_sms TI, dihapus sesudahnya;
+  pengerja sementara hanya antrean ini karena worker utama Adrianne masih kode lama): mahasiswa + prestasi selesai 4
+  detik (TS = 143 baru / 589 aktif, cocok dengan `meta.total` API); Litabmas ±20 detik per dosen (30 dosen ±10 menit);
+  Batalkan menghentikan worker di titik pemeriksaan berikutnya. Progres semula per dosen tampak macet 30+ detik, jadi
+  diperhalus per kegiatan.
+- **Galat One Data di tengah Litabmas:** pada uji pertama satu permintaan `/v1/penelitian/litabmas` dibalas 500 dan
+  seluruh langkah berhenti sesudah 75 kegiatan. Diperbaiki seperti kode asal (try/catch per dosen) dan lebih halus:
+  galat satu dosen atau satu kegiatan dilewati, dihitung, dan dilaporkan ("n permintaan gagal di One Data dan
+  dilewati"); kegiatan yang judulnya sudah ada tidak diminta detailnya lagi saat sinkron ulang. Uji ulang asli: selesai
+  10 menit 36 detik tanpa galat, 294 kegiatan (167 penelitian, 127 PkM; 90 dengan mahasiswa).
+- Data uji (prodi uji, akun uji, tugas, skrip sementara) dihapus sesudah cek browser.
+- Uji: `kohort.test.ts`, `tests/integrasi/lkps-sinkron.test.ts` (mahasiswa, Litabmas, tugas selesai/dibatalkan, satu
+  tugas per prodi), `lkps-rute.test.ts` (GET/POST/DELETE).
+- **Worker harus dijalankan ulang** (`npm run worker`) supaya antrean baru dikenal; tanpa worker tugas tetap "Menunggu
+  antrean".

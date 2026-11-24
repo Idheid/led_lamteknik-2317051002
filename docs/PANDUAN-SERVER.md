@@ -185,9 +185,14 @@ tampil). Perlu persetujuan sebelum dibuat.
 
 ## 7. Sinkron One Data (myUnila) di modul LKPS
 
-Sinkron One Data di halaman **LKPS → Impor One Data** mati secara bawaan (Gabung LKPS G6). Tombol "Tarik Data Terbaru
-Prodi" nonaktif dengan keterangan "Sinkron One Data belum diaktifkan", dan `POST /api/lkps/onedata/sinkron` membalas
+Sinkron One Data di halaman **LKPS → Impor One Data** mati secara bawaan (Gabung LKPS G6). Tombol "Tarik data
+terbaru" nonaktif dengan keterangan "Sinkron One Data belum diaktifkan", dan `POST /api/lkps/onedata/sinkron` membalas
 503. Impor berkas (xlsx/csv/json) tetap bisa dipakai.
+
+Sejak 24 Nov 2026 sinkron dikerjakan **worker** (antrean `lkps-sinkron-onedata`) dengan progres di halaman, per bagian
+atau semua sekaligus. Worker harus berjalan (`npm run worker`, atau layanan worker di Docker produksi) dan dimulai
+ulang setelah pembaruan kode; tanpa worker tugas tetap "Menunggu antrean". Bagian Penelitian & PkM (Litabmas) paling
+lama: sekitar 20 detik per dosen.
 
 Untuk menyalakannya, isi variabel berikut di `.env` (atau `.env.produksi`), lalu mulai ulang web:
 

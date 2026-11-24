@@ -3,7 +3,7 @@ import { tutupOcr } from "@/modules/led/ekstraksi/ocr";
  * Worker antrean (pg-boss) untuk seluruh website: satu proses mengerjakan antrean semua modul.
  * - bersama: cadangan harian (src/worker/bersama.ts)
  * - LED: baca LKPS yang diunggah, proses dokumen, generate narasi, ekspor Word, ekstraksi instrumen (src/worker/led.ts)
- * - LKPS: belum ada (src/worker/lkps.ts)
+ * - LKPS: sinkron One Data dengan progres (src/worker/lkps.ts)
  * Jalankan terpisah dari aplikasi web:  npm run worker
  */
 import "dotenv/config";
