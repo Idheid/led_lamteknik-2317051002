@@ -113,6 +113,19 @@ export async function dataEksporLkps(prodiId: string): Promise<DataEksporLkps> {
   };
 }
 
+/**
+ * Data halaman cetak PDF (Ghalib @184595f, /export/cetak): data ekspor + tim penyusun beserta alamat tanda tangan.
+ * Hak sama dengan ekspor Excel.
+ */
+export async function dataCetakLkps(p: Pengguna, prodiId: string) {
+  await pastikanEksporProdiLkps(p, prodiId);
+  const [data, tim] = await Promise.all([
+    dataEksporLkps(prodiId),
+    prisma.lkpsTimPenyusun.findMany({ where: { prodiId }, orderBy: { createdAt: "asc" } }),
+  ]);
+  return { ...data, tim: tim.map((t) => ({ nama: t.nama, nidn: t.nidn, jabatan: t.jabatan, ttd: alamatBukti(t.berkasLokasi) })) };
+}
+
 /** GET `/api/lkps/ekspor` → berkas .xlsx LKPS prodi aktif. */
 export async function eksporLkps(p: Pengguna, prodiId: string): Promise<{ nama: string; isi: Buffer }> {
   await pastikanEksporProdiLkps(p, prodiId);

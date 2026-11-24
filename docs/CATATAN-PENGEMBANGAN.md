@@ -3429,7 +3429,8 @@ usulan Claude:
 |---|---|---|
 | H1 | Lencana per mahasiswa terlibat (penelitian/PkM); "-" berarti tidak ada | ce579a9 |
 | H2 | Identitas 25 isian; email/laman/tautan SK pendirian di Identitas institusi; tautan SK pembukaan/akreditasi, pengusul, tanggal pengajuan, tahun awal TS di identitas prodi | ce579a9 |
-| H3 | Ekspor Excel dengan posisi sel templat resmi (Menu, PS, 1-1/1-2/1-3, 2a1, 3a1, 3b, 4, 5, 6a, 7, 8, 9a) | (commit H3) |
+| H3 | Ekspor Excel dengan posisi sel templat resmi (Menu, PS, 1-1/1-2/1-3, 2a1, 3a1, 3b, 4, 5, 6a, 7, 8, 9a) | 0bbd17b |
+| H4 | Halaman cetak PDF `/cetak-lkps`; kartu "Dokumen laporan PDF" di halaman ekspor (menu menjadi "Ekspor Excel & PDF") | (commit H4) |
 
 **H2, rincian:**
 - Migrasi `20261124065551_fakultas_kontak_sk`: `Fakultas.email`, `laman`, `tautanSkPendirian` (baris DROP INDEX
@@ -3462,3 +3463,16 @@ usulan Claude:
 - Contoh hasil cetak Ghalib dari Adrianne: `D:\Skripsi\LKPS LAM Teknik – Sistem Informasi Akreditasi.pdf` (16
   halaman: halaman muka, identitas pengusul, daftar prodi UPPS, tim penyusun, tabel kriteria, pengesahan). Judul kolom
   PS mengikuti contoh itu.
+
+**H4, rincian (cetak PDF):**
+- `src/app/cetak-lkps/page.tsx` (di luar layout `/lkps` supaya tanpa sidebar, seperti `/export/cetak` kode asal):
+  halaman muka, identitas pengusul, daftar prodi UPPS, tim penyusun dengan gambar tanda tangan yang diunggah, Tabel
+  1, 2.a.1, 3.a.1, 5.a.1, 6.a, 7, 8.a, 8.b, 9, dan pengesahan. Dicetak browser ("Simpan sebagai PDF"), ukuran A4.
+  Hak sama dengan ekspor Excel (`dataCetakLkps` → `pastikanEksporProdiLkps`; `wajibPeran("ADMIN","TIM_PRODI","ASESOR")`).
+- Tidak ditampilkan karena karangan kode asal: alamat/email/pejabat SK bawaan, "Baik Sekali", tiga anggota tim contoh,
+  "[ TTD Asli ]", NIP dekan, 120 lulusan, nomor SK Rektor di Tabel 9.b, "SPK/MoA", "Inti". Tabel 9 memakai dokumen
+  SPMI prodi. Semua baris ditampilkan (kode asal memotong mata kuliah 40 baris dan penelitian/PkM/prestasi 25 baris).
+- Logo: belum ada logo Unila di aset; halaman muka memakai nama PT dari Identitas institusi (kode asal: teks "UNILA").
+- Cek browser (dev port 3000 milik Adrianne, akun uji sementara Tim Prodi S1 Teknik Informatika, dihapus sesudahnya):
+  halaman ekspor dua kartu, `/cetak-lkps` tampil tanpa galat konsol, halaman identitas empat kartu.
+- Uji: `lkps-ekspor.test.ts` (data cetak dengan tim penyusun; Tim Prodi prodi lain ditolak).

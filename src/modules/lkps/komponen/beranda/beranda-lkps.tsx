@@ -72,7 +72,7 @@ export function BerandaLkps({
           "Klik kartu kriteria untuk membuka dan mengisi tabelnya.",
           "Tim Prodi mengisi LKPS prodinya. Admin UPPS memantau semua prodi dan mengatur struktur kriteria & tabel. Reviewer LPMPP hanya membaca.",
           "Simulasi skor (RK, RMD, dan lainnya) dihitung otomatis dari isian.",
-          "Setelah semua terisi, unduh berkas LKPS lewat Ekspor Excel.",
+          "Setelah semua terisi, unduh berkas LKPS lewat Ekspor Excel & PDF.",
         ]}
       />
 

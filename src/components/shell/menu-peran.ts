@@ -108,7 +108,7 @@ export function menuLkps(peran: Exclude<Peran, "TAMU">, tambahan: KriteriaMenuLk
         kode: k.nomorUrut !== undefined ? `K${k.nomorUrut}` : k.kode.slice(0, 4), judul: k.nama, href: `/lkps/kriteria/${k.id}`, ikon: "bab",
       })),
       { judul: "Impor One Data", href: "/lkps/impor", ikon: "impor" },
-      { judul: "Ekspor Excel", href: "/lkps/ekspor", ikon: "ekspor" },
+      { judul: "Ekspor Excel & PDF", href: "/lkps/ekspor", ikon: "ekspor" },
       ...(peran === "ADMIN" ? [{ judul: "Struktur kriteria & tabel", href: "/lkps/konfigurasi", ikon: "struktur" } satisfies ItemNav] : []),
     ],
   };

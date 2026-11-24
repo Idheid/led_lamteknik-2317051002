@@ -5,10 +5,11 @@
 // Gabung LKPS G7: dibuat ulang dengan komponen LED (Card, Button, Alert, toast). Galat unduh memakai toast (asal:
 // alert()). Teks "format baku LKPS_Akademik_Vokasi-1.xlsx siap diajukan ke LAM Teknik" dilunakkan: templat ekspor
 // adalah milik modul ini (LKPS_TEMPLAT_EKSPOR, atau buku kerja baru), bukan templat LKPS 2025 yang dibaca LED.
+// Ghalib @184595f: kartu kedua "Dokumen Laporan PDF" membuka naskah cetak (/cetak-lkps) di tab baru.
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { CheckCircle2, Download, FileSpreadsheet, Info, Loader2 } from "lucide-react";
+import { CheckCircle2, Download, FileSpreadsheet, FileText, Info, Loader2, Printer } from "lucide-react";
 import { JudulHalaman } from "@/components/judul-halaman";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,7 @@ export default function HalamanEkspor() {
 
   return (
     <>
-      <JudulHalaman judul="Ekspor Excel" deskripsi="Unduh LKPS program studi aktif sebagai berkas Excel (.xlsx)." />
+      <JudulHalaman judul="Ekspor Excel & PDF" deskripsi="Unduh LKPS program studi aktif sebagai berkas Excel (.xlsx) atau cetak naskah laporan PDF." />
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
@@ -71,7 +72,22 @@ export default function HalamanEkspor() {
           </CardContent>
         </Card>
 
-        <Alert>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><FileText className="size-4 text-sky-600" aria-hidden />Dokumen laporan PDF</CardTitle>
+            <CardDescription>
+              Naskah cetak: halaman muka, identitas pengusul, daftar prodi UPPS, tim penyusun, tabel kriteria, dan pengesahan.
+              Pilih &quot;Simpan sebagai PDF&quot; di jendela cetak browser.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" className="w-fit">
+              <a href="/cetak-lkps" target="_blank" rel="noopener"><Printer aria-hidden />Lihat &amp; cetak PDF</a>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Alert className="lg:col-span-2">
           <Info aria-hidden />
           <AlertTitle>Data LKPS untuk LED</AlertTitle>
           <AlertDescription>

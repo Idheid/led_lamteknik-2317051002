@@ -3,9 +3,9 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
 import { prisma } from "@/modules/bersama/db";
-import type { Pengguna } from "@/modules/bersama/akses";
+import { GalatAkses, type Pengguna } from "@/modules/bersama/akses";
 import { simpanFakultas, simpanIdentitasProdi } from "@/modules/bersama/data/organisasi";
-import { eksporLkps } from "@/modules/lkps/data/ekspor";
+import { dataCetakLkps, eksporLkps } from "@/modules/lkps/data/ekspor";
 import { bacaIdentitas } from "@/modules/lkps/data/identitas";
 import { bersihkanDb, buatAdmin, buatTimProdi, imporSeed } from "./bantu";
 
@@ -44,6 +44,16 @@ test("identitas LKPS: institusi + identitas prodi; tahun TS dari isian prodi", a
   assert.equal(identitas.tahunTS, "2025/2026");
   // tanggal pengajuan harus TTTT-BB-HH
   await assert.rejects(simpanIdentitasProdi(tim, prodiId, { tanggalPengusul: "1 Maret 2026" }));
+});
+
+test("data cetak PDF: tim penyusun ikut; Tim Prodi prodi lain ditolak", async () => {
+  await prisma.lkpsTimPenyusun.create({ data: { nama: "Ketua Uji", nidn: "0011", jabatan: "Ketua Tim Penyusun", prodiId } });
+  const d = await dataCetakLkps(tim, prodiId);
+  assert.deepEqual(d.tim.map((t) => t.nama), ["Ketua Uji"]);
+  assert.equal(d.tim[0].ttd, null);
+  const lain = (await prisma.prodi.findFirstOrThrow({ where: { nama: "Teknik Lain" } })).id;
+  const timLain = await buatTimProdi(admin, lain, "tim.lain@uji.test");
+  await assert.rejects(dataCetakLkps(timLain, prodiId), GalatAkses);
 });
 
 test("ekspor tanpa templat: sheet cadangan dengan posisi sel templat (Menu, PS, 1-2, 2a1, 6a)", async () => {
