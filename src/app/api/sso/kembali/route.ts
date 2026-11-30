@@ -4,17 +4,22 @@ import { berandaPeran } from "@/modules/bersama/peran";
 import { konfigurasiSso, ssoAktif } from "@/modules/bersama/sso/konfigurasi";
 import { penyediaSso } from "@/modules/bersama/sso";
 import { catatSsoDitolak, prosesSso } from "@/modules/bersama/sso/data";
-import { COOKIE_KE, COOKIE_STATE, stateCocok, tujuanAman } from "@/modules/bersama/sso/state";
+import { COOKIE_DIAM, COOKIE_KE, COOKIE_STATE, stateCocok, tujuanAman } from "@/modules/bersama/sso/state";
 import { alamat, hapusCookieSso, keLogin } from "../bantu";
 
 /**
- * Alamat kembali SSO Unila (Rencana 18 Nov S5), GET atau POST (metode Access belum diketahui; tiruan memakai POST).
+ * Alamat kembali SSO Unila (Rencana 18 Nov S5), GET atau POST (CAS memakai GET; metode Access belum diketahui).
+ * Periksa diam (CAS `gateway`, 30 Nov 2026): kembali tanpa `ticket` berarti browser belum login SSO Unila → ke
+ * halaman masuk tanpa pesan galat.
  * 1. Penyedia membaca dan memvalidasi kiriman. 2. `state` harus sama dengan cookie. 3. `putuskan` → tolak / masuk /
  * buat Tamu. 4. Sesi dibuat plugin Better Auth `ssoUnila` (cookie lewat `setSessionCookie`), lalu ke tujuan atau beranda.
  * Galat apa pun → `/login?galat=...`; isi kiriman, email, dan UNILA ID tidak dicetak ke log.
  */
 async function tangani(req: NextRequest) {
   if (!ssoAktif()) return keLogin(req, "sso_mati");
+  if (req.cookies.get(COOKIE_DIAM)?.value && !req.nextUrl.searchParams.get("ticket")) {
+    return hapusCookieSso(NextResponse.redirect(alamat(req, "/login"), 303));
+  }
   let konfigurasi;
   let dibaca;
   try {

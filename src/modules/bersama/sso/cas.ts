@@ -9,7 +9,10 @@ import { GalatSso, type HasilSso, type PenyediaSso } from "./penyedia";
  * - validasi server-ke-server: `<cas>/serviceValidate?service=…&ticket=…` (phpCAS `getServerServiceValidateURL`),
  *   jawaban XML `cas:authenticationSuccess` → `cas:user` + `cas:attributes` (`nm_pengguna`, `email`, `a_aktif`,
  *   sama dengan `SSO::getUser()`);
- * - keluar: `<cas>/logout?service=<alamat>` (phpCAS `logoutWithRedirectService`).
+ * - keluar: `<cas>/logout?service=<alamat>` (phpCAS `logoutWithRedirectService`);
+ * - periksa diam: `<cas>/login?service=…&gateway=true` (phpCAS `checkAuthentication` → `getServerLoginURL(gateway)`;
+ *   dipakai `SSO::check()`): bila browser sudah login SSO Unila (mis. lewat apps.unila.ac.id), CAS langsung kembali
+ *   dengan tiket; bila belum, kembali tanpa tiket dan tanpa menampilkan form.
  * Perbedaan dari paket PHP: sertifikat TLS server CAS tetap diperiksa (paket memanggil `setNoCasServerValidation`),
  * dan `state` acak dibawa di alamat kembali supaya tiket milik orang lain tidak bisa disisipkan (CSRF login).
  * CAS tidak mengirim peran (dosen/mahasiswa); mahasiswa ditolak lewat `SSO_DOMAIN_EMAIL_DITOLAK`.
@@ -72,7 +75,8 @@ export function bacaJawabanCas(xml: string): HasilSso {
   return {
     username,
     nama: elemen(atribut, "nm_pengguna") || username,
-    email: elemen(atribut, "email") || null,
+    // dinormalkan huruf kecil seperti username (pencocokan email bentrok dan domain mahasiswa)
+    email: elemen(atribut, "email")?.toLowerCase() || null,
     aktif: aktif === null || !TIDAK_AKTIF.has(aktif.trim().toLowerCase()),
     status: null,
   };
@@ -81,8 +85,8 @@ export function bacaJawabanCas(xml: string): HasilSso {
 export function penyediaCas(k: KonfigurasiCas): PenyediaSso {
   const dasar = k.urlCas.replace(/\/+$/, "");
   return {
-    urlMasuk(state) {
-      return `${dasar}/login?service=${encodeURIComponent(layananCas(k, state))}`;
+    urlMasuk(state, opsi) {
+      return `${dasar}/login?service=${encodeURIComponent(layananCas(k, state))}${opsi?.diam ? "&gateway=true" : ""}`;
     },
     async bacaHasil(permintaan) {
       const url = new URL(permintaan.url);

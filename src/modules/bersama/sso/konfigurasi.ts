@@ -11,8 +11,11 @@ export function ssoAktif(env: Env = process.env): boolean {
   return (env.SSO_AKTIF ?? "").trim().toLowerCase() === "true";
 }
 
-/** akses = API Manajemen Akses (app_key); cas = CAS Unila langsung (30 Nov 2026); tiruan = pengembangan. */
-export type ModeSso = "akses" | "cas" | "tiruan";
+/**
+ * cas = CAS Unila langsung (bawaan sejak 30 Nov 2026); akses = API Manajemen Akses (app_key, belum dikonfigurasi).
+ * Penyedia tiruan dihapus 30 Nov 2026 atas permintaan Adrianne: SSO selalu ke login.unila.ac.id yang asli.
+ */
+export type ModeSso = "akses" | "cas";
 
 export interface KonfigurasiSso {
   aktif: boolean;
@@ -31,17 +34,11 @@ export interface KonfigurasiSso {
 
 export const URL_MULAI_BAWAAN = "https://akses.unila.ac.id/api/live/v1/auth/login/sso";
 
-/**
- * Baca konfigurasi dari env. `SSO_MODE` bawaan `akses`; `tiruan` ditolak di produksi (galat, bukan diam-diam akses),
- * supaya penyedia palsu tidak pernah bisa dipakai masuk di server sungguhan.
- */
+/** Baca konfigurasi dari env. `SSO_MODE` bawaan `cas`. */
 export function konfigurasiSso(env: Env = process.env): KonfigurasiSso {
-  const modeMentah = (env.SSO_MODE ?? "akses").trim().toLowerCase();
-  if (modeMentah !== "akses" && modeMentah !== "cas" && modeMentah !== "tiruan") throw new Error("SSO_MODE harus 'akses', 'cas', atau 'tiruan'.");
+  const modeMentah = (env.SSO_MODE ?? "").trim().toLowerCase() || "cas";
+  if (modeMentah !== "akses" && modeMentah !== "cas") throw new Error("SSO_MODE harus 'cas' atau 'akses'.");
   const mode = modeMentah as ModeSso;
-  if (mode === "tiruan" && env.NODE_ENV === "production") {
-    throw new Error("SSO_MODE=tiruan tidak boleh dipakai di produksi.");
-  }
   const kosongNull = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
   return {
     aktif: ssoAktif(env),

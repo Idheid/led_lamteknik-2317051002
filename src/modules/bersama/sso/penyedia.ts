@@ -26,10 +26,13 @@ export interface HasilSso {
   status: string | null;
 }
 
-/** Penyedia SSO: Access (sungguhan) atau tiruan (pengembangan dan uji). */
+/** Penyedia SSO: CAS Unila langsung atau API Access. */
 export interface PenyediaSso {
-  /** Alamat untuk memulai login di penyedia, membawa `state`. */
-  urlMasuk(state: string): string;
+  /**
+   * Alamat untuk memulai login di penyedia, membawa `state`. `diam`: hanya periksa sesi SSO yang sudah ada tanpa
+   * menampilkan form (CAS `gateway=true`); penyedia yang tidak mendukungnya mengabaikannya.
+   */
+  urlMasuk(state: string, opsi?: { diam?: boolean }): string;
   /**
    * Baca dan validasi kiriman di alamat kembali. Penyedia Access memvalidasi kiriman server-ke-server, bukan sekadar
    * membaca query. Mengembalikan `state` bila penyedia meneruskannya. Galat = login gagal (`sso_gagal`).

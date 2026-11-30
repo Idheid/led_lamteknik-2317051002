@@ -25,3 +25,21 @@ export function tujuanAman(ke: string | null | undefined): string | null {
 export function opsiCookieSso(produksi = process.env.NODE_ENV === "production") {
   return { httpOnly: true, secure: produksi, sameSite: "lax" as const, path: "/api/sso", maxAge: LAMA_STATE_DETIK };
 }
+
+/**
+ * Masuk otomatis bila sudah login SSO Unila (30 Nov 2026, permintaan Adrianne: login di apps.unila.ac.id, lalu LED LAM
+ * Teknik terbuka tanpa login lagi). `sso_diam` menandai alur periksa diam (CAS `gateway`); `sso_dicoba` mencegah
+ * pemeriksaan berulang selama 15 menit dan sesudah pengguna sengaja keluar.
+ */
+export const COOKIE_DIAM = "sso_diam";
+export const COOKIE_DICOBA = "sso_dicoba";
+export const LAMA_DICOBA_DETIK = 15 * 60;
+
+export function opsiCookieDicoba(produksi = process.env.NODE_ENV === "production") {
+  return { httpOnly: true, secure: produksi, sameSite: "lax" as const, path: "/", maxAge: LAMA_DICOBA_DETIK };
+}
+
+/** Halaman masuk perlu memeriksa sesi SSO diam-diam? Hanya mode CAS, tanpa galat/keluar, dan belum dicoba. */
+export function perluPeriksaSsoDiam(x: { aktif: boolean; mode: string; galat?: unknown; keluar?: unknown; sudahDicoba: boolean }): boolean {
+  return x.aktif && x.mode === "cas" && !x.galat && !x.keluar && !x.sudahDicoba;
+}

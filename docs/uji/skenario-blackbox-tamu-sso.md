@@ -2,6 +2,10 @@
 
 Uji jalan RENCANA-18NOV S7 butir 1, untuk Bab IV.
 
+> **30 Nov 2026:** penyedia tiruan yang dipakai di uji ini sudah dihapus; SSO kini memakai CAS Unila langsung
+> (`SSO_MODE=cas`, `docs/SSO-CAS-CATATAN.md`). Hasil di bawah tetap catatan uji 23 Nov. B5–B13 perlu diulang dengan akun
+> SSO Unila asli di alamat yang sudah diizinkan CAS.
+
 - **Lingkungan:** branch `tamu-sso`, basis data dev, di laptop pengembangan.
   - B1–B3 dan B5–B12: `next dev` dengan `SSO_AKTIF=true` dan `SSO_MODE=tiruan`. Penyedia SSO tiruan hanya hidup di
     mode pengembangan.

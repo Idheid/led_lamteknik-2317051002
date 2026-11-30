@@ -5,7 +5,9 @@ import { ambilPengguna } from "@/modules/bersama/sesi";
 import { berandaPeran } from "@/modules/bersama/peran";
 import { ambilFakultas } from "@/modules/bersama/data/organisasi";
 import { perluAdminPertama } from "@/modules/bersama/data/pemasangan";
-import { ssoAktif } from "@/modules/bersama/sso/konfigurasi";
+import { cookies } from "next/headers";
+import { konfigurasiSso, ssoAktif } from "@/modules/bersama/sso/konfigurasi";
+import { COOKIE_DICOBA, perluPeriksaSsoDiam } from "@/modules/bersama/sso/state";
 import { pesanGalatSso } from "@/modules/bersama/sso/pesan";
 import { FormLogin } from "./form-login";
 import { FormAdminPertama } from "./form-admin-pertama";
@@ -18,11 +20,23 @@ export const metadata: Metadata = { title: "Masuk" };
  * ponsel; kanan form. Kiri (permintaan Adrianne 23 Nov 2026, mengubah aturan "tanpa foto/logo" di rencana): foto latar
  * dan logo LAM Teknik dalam lingkaran seperti apps.unila.ac.id, bila berkasnya ada di public/login/; bila belum, panel
  * biru identitas aplikasi. Tombol SSO hanya bila SSO_AKTIF=true; pesan galat SSO dari `?galat=<kode>` teks tetap.
+ * Mode CAS: sebelum form tampil, sesi SSO Unila yang sudah ada diperiksa diam-diam (lihat `perluPeriksaSsoDiam`).
  */
 export default async function HalamanLogin({ searchParams }: PageProps<"/login">) {
   const p = await ambilPengguna();
   if (p) redirect(berandaPeran(p.peran));
-  const { ke, galat } = await searchParams;
+  const { ke, galat, keluar } = await searchParams;
+  // 30 Nov 2026: sudah login SSO Unila (mis. di apps.unila.ac.id) → periksa diam-diam lewat CAS, masuk tanpa form
+  const sudahDicoba = Boolean((await cookies()).get(COOKIE_DICOBA)?.value);
+  let mode = "";
+  try {
+    mode = ssoAktif() ? konfigurasiSso().mode : "";
+  } catch {
+    mode = "";
+  }
+  if (perluPeriksaSsoDiam({ aktif: ssoAktif(), mode, galat, keluar, sudahDicoba })) {
+    redirect(`/api/sso/mulai?diam=1${typeof ke === "string" ? `&ke=${encodeURIComponent(ke)}` : ""}`);
+  }
   // revisi 23 Okt 2026: pemasangan pertama membuat admin dari sini, bukan dari .env
   const [pertama, fakultas] = await Promise.all([perluAdminPertama(), ambilFakultas()]);
   const sso = ssoAktif();

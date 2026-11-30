@@ -3529,3 +3529,21 @@ hasil uji di `docs/SSO-CAS-CATATAN.md`.
   diketahui (diperiksa saat uji pertama).
 - Uji: `tests/unit/sso-cas.test.ts` (konfigurasi, URL, XML sukses/gagal, validasi dengan service yang sama persis,
   aturan tolak).
+
+### Masuk otomatis lewat SSO Unila dan penyedia tiruan dihapus (30 Nov 2026)
+
+- Permintaan Adrianne (foto apps.unila.ac.id): pengguna yang sudah login SSO Unila di apps.unila.ac.id tidak perlu
+  login lagi di LED LAM Teknik; akun buatan Admin UPPS (email dan kata sandi) tetap bisa dipakai; penyedia tiruan
+  dihapus ("jangan buat tiruan").
+- Masuk otomatis memakai CAS `gateway=true` (phpCAS `checkAuthentication`, dipakai `SSO::check()` paket Pak Ihsan):
+  halaman masuk → `/api/sso/mulai?diam=1` → CAS. Sudah login SSO → tiket → masuk; belum → kembali tanpa tiket → form
+  biasa tanpa pesan galat. Cookie `sso_dicoba` 15 menit (juga di-set saat Keluar) mencegah putaran dan masuk ulang
+  otomatis sesudah keluar. Keluar SSO kembali ke `/login?keluar=sso`.
+- `SSO_MODE` bawaan kini `cas`; nilai `tiruan` ditolak (galat konfigurasi → tombol SSO memberi "Masuk lewat SSO gagal").
+  Modul `sso/tiruan.ts` dan rute `/api/sso/tiruan` dihapus; uji integrasi SSO ditulis ulang dengan server CAS palsu
+  (`serviceValidate` XML): termasuk tiket tidak dikenal, CAS menolak alamat (500), dan masuk otomatis.
+- Ditemukan saat menulis ulang uji: email dari CAS tidak dinormalkan huruf kecil sehingga email "Reviewer.Email@…" lolos
+  pemeriksaan bentrok; diperbaiki (email huruf kecil seperti username).
+- **Batasan:** di alamat yang belum diizinkan CAS, pemeriksaan otomatis berhenti di halaman Unila "Application not
+  authorized". `SSO_AKTIF=true` hanya di domain yang sudah didaftarkan; di laptop `.env` Adrianne masih
+  `SSO_MODE="tiruan"` (kini tidak sah) dan localhost belum diizinkan, jadi di laptop sebaiknya `SSO_AKTIF="false"`.

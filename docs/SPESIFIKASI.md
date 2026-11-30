@@ -42,8 +42,10 @@ Kebutuhan fungsional:
 
 Alur SSO: `/api/sso/mulai` (state acak di cookie httpOnly 10 menit) → penyedia SSO → `/api/sso/kembali` (validasi
 kiriman oleh penyedia, cocokkan state, `putuskan`) → sesi Better Auth lewat plugin `ssoUnila` (endpoint hanya server).
-Penyedia: API Access Unila (`SSO_MODE=akses`, belum dikonfigurasi karena menunggu dokumentasi UPA TIK) atau tiruan
-(`SSO_MODE=tiruan`, hanya pengembangan/uji, ditolak di produksi). Data pribadi SSO (UNILA ID, email) hanya di tabel
+Penyedia: CAS Unila langsung (`SSO_MODE=cas`, bawaan sejak 30 Nov 2026, `login.unila.ac.id/cas`, sama dengan paket
+`unila/sso`) atau API Access Unila (`SSO_MODE=akses`, belum dikonfigurasi). Mode CAS: halaman masuk memeriksa sesi SSO
+Unila diam-diam (`gateway=true`) sehingga pengguna yang sudah login SSO langsung masuk; login email dan kata sandi
+tetap ada. Penyedia tiruan dihapus 30 Nov 2026. Data pribadi SSO (UNILA ID, email) hanya di tabel
 `User` dan `Account`; log tidak memuatnya.
 
 1. Admin UPPS melengkapi identitas fakultas dan program studi (16 prodi FT Unila sudah terisi), membuat akun Tim Prodi

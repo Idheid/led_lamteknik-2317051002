@@ -218,7 +218,7 @@ dan rute `/api/sso/*` hanya berjalan bila `SSO_AKTIF=true`. Login email dan kata
 | Variabel | Isi |
 |---|---|
 | `SSO_AKTIF` | `true`/`false` (bawaan `false`) |
-| `SSO_MODE` | `cas` (CAS Unila langsung, disarankan), `akses` (bawaan, API Manajemen Akses). `tiruan` hanya untuk pengembangan dan ditolak bila `NODE_ENV=production` |
+| `SSO_MODE` | `cas` (bawaan, CAS Unila langsung) atau `akses` (API Manajemen Akses, belum dikonfigurasi). Penyedia tiruan dihapus 30 Nov 2026 |
 | `SSO_URL_CAS` | mode `cas`; bawaan `https://login.unila.ac.id/cas` |
 | `SSO_APP_KEY` | `app_key` Manajemen Akses (rahasia) |
 | `SSO_URL_MULAI` | bawaan `https://akses.unila.ac.id/api/live/v1/auth/login/sso` |
@@ -267,7 +267,12 @@ Akun yang sudah ada dicocokkan **hanya lewat UNILA ID** (kolom di Kelola akun), 
 dinyalakan, Admin UPPS sebaiknya mengisi UNILA ID (NIP/username SSO) akun dosen yang sudah ada, supaya mereka tidak
 masuk sebagai Tamu. Sesi dari SSO berlaku 8 jam.
 
-**Mencoba di laptop pengembangan** (penyedia tiruan, `npm run dev`): isi `SSO_AKTIF=true` dan `SSO_MODE=tiruan` di
-`.env`, lalu klik "Masuk dengan SSO Unila". Halaman `/api/sso/tiruan` menampilkan empat pengguna palsu (dosen
-terdaftar, dosen belum terdaftar, mahasiswa, akun SSO nonaktif) dan formulir pengguna lain. Agar "Dosen terdaftar"
-cocok dengan suatu akun, isi UNILA ID `dosen.tiruan` pada akun itu di Kelola akun.
+**Masuk otomatis (mode `cas`, 30 Nov 2026):** bila browser sudah login SSO Unila (misalnya lewat "Login with SSO" di
+apps.unila.ac.id), membuka website ini langsung masuk tanpa form. Halaman masuk memeriksa diam-diam ke CAS
+(`gateway=true`, sama dengan `SSO::check()` paket Pak Ihsan), sekali per 15 menit dan tidak sesudah pengguna keluar.
+Bila belum login SSO, form masuk biasa tampil: akun buatan Admin UPPS tetap masuk dengan email dan kata sandi.
+
+**Penting:** nyalakan `SSO_AKTIF=true` hanya di alamat yang sudah diizinkan CAS Unila. Di alamat yang belum diizinkan,
+pemeriksaan otomatis itu berhenti di halaman Unila "Application not authorized". Di laptop biarkan `SSO_AKTIF=false`
+kecuali `http://localhost:3000/api/sso/kembali` sudah diizinkan. Penyedia tiruan untuk laptop dihapus 30 Nov 2026
+(permintaan Adrianne); alur SSO diuji otomatis dengan jawaban CAS palsu (`tests/integrasi/sso.test.ts`).

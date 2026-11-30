@@ -40,6 +40,9 @@ test("mulai dan keluar: parameter service seperti phpCAS; state dibawa di alamat
   assert.equal(masuk.origin + masuk.pathname, "https://login.unila.ac.id/cas/login");
   assert.equal(masuk.searchParams.get("service"), "https://led.contoh.invalid/api/sso/kembali?state=abc123");
   assert.equal(layananCas(K, "abc123"), masuk.searchParams.get("service"));
+  assert.equal(masuk.searchParams.get("gateway"), null);
+  // periksa diam (phpCAS checkAuthentication): gateway=true
+  assert.equal(new URL(p.urlMasuk("abc123", { diam: true })).searchParams.get("gateway"), "true");
   const keluar = new URL(p.urlKeluar("https://led.contoh.invalid/login"));
   assert.equal(keluar.pathname, "/cas/logout");
   assert.equal(keluar.searchParams.get("service"), "https://led.contoh.invalid/login");
@@ -48,6 +51,7 @@ test("mulai dan keluar: parameter service seperti phpCAS; state dibawa di alamat
 test("jawaban serviceValidate: user (huruf kecil), nm_pengguna, email, a_aktif; entitas XML diurai", () => {
   const h = bacaJawabanCas(sukses("1"));
   assert.deepEqual(h, { username: "dosen.contoh", nama: "Dr. Dosen & Contoh", email: "dosen.contoh@eng.unila.ac.id", aktif: true, status: null });
+  assert.equal(bacaJawabanCas(sukses("1").replace("dosen.contoh@eng", "Dosen.Contoh@ENG")).email, "dosen.contoh@eng.unila.ac.id");
   assert.equal(bacaJawabanCas(sukses("0")).aktif, false);
   assert.equal(bacaJawabanCas(sukses("N")).aktif, false);
   assert.equal(bacaJawabanCas(sukses(null)).aktif, true);
