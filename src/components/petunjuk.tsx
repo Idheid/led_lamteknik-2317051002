@@ -17,7 +17,8 @@ function langgan(cb: () => void) {
 
 /**
  * Petunjuk singkat di setiap halaman: fungsi halaman dan langkah berikutnya.
- * Terbuka secara bawaan; bila ditutup, pilihan diingat per halaman di browser (localStorage).
+ * Tertutup secara bawaan (permintaan Adrianne 30 Nov 2026: petunjuk yang terbuka menyempitkan tampilan); dibuka
+ * dengan klik, dan pilihan buka/tutup diingat per halaman di browser (localStorage).
  */
 export function Petunjuk({ kunci, fungsi, langkah }: { kunci: string; fungsi: ReactNode; langkah: ReactNode[] }) {
   const id = `petunjuk:${kunci}`;
@@ -27,13 +28,13 @@ export function Petunjuk({ kunci, fungsi, langkah }: { kunci: string; fungsi: Re
       try {
         return localStorage.getItem(id);
       } catch {
-        return null; // penyimpanan browser tidak tersedia: tetap terbuka
+        return null; // penyimpanan browser tidak tersedia: tertutup
       }
     },
     () => null,
   );
   const [lokal, setLokal] = useState<string | null>(null);
-  const buka = (lokal ?? tersimpan) !== "tutup";
+  const buka = (lokal ?? tersimpan) === "buka";
   const ubah = () => {
     const baru = buka ? "tutup" : "buka";
     setLokal(baru);

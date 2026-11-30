@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Calculator, CheckCircle2, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
+import { Calculator, Check, CheckCircle2, ChevronDown, Circle, RotateCcw, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -208,7 +208,10 @@ function Keputusan({ proyekId, data, total, bolehUbah }: { proyekId: string; dat
       <p className="text-sm">Nilai asesor: <span className="font-medium tabular-nums">{formatAngka(total.nilai)}</span> ({total.status ?? "—"})</p>
       <ul className="space-y-1 text-sm">
         {syaratLayak.map((s) => (
-          <li key={s.teks} className={s.ok ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}>{s.ok ? "✓" : "•"} {s.teks}</li>
+          <li key={s.teks} className={cn("flex items-start gap-1.5", s.ok ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground")}>
+            {s.ok ? <Check className="mt-0.5 size-3.5 shrink-0" aria-label="terpenuhi" /> : <Circle className="mt-1 size-2.5 shrink-0" aria-label="belum" />}
+            <span>{s.teks}</span>
+          </li>
         ))}
       </ul>
       <Textarea value={catatan} onChange={(e) => setCatatan(e.target.value)} rows={3} placeholder="Catatan umum untuk Tim Prodi (wajib untuk Perlu revisi bila tidak ada catatan terbuka)" disabled={!bolehUbah} aria-label="Catatan keputusan" />

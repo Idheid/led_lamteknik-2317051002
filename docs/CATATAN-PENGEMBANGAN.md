@@ -3570,3 +3570,14 @@ hasil uji di `docs/SSO-CAS-CATATAN.md`.
 - Email mahasiswa Unila `<NPM>@students.unila.ac.id` (dari Adrianne): menjadi bawaan `SSO_DOMAIN_EMAIL_DITOLAK` bila
   variabel tidak diisi; diisi kosong (`""`) berarti tidak ada domain yang ditolak. Akun mahasiswa yang login SSO
   ditolak dengan "Akun mahasiswa tidak dapat masuk ke aplikasi ini."
+
+## Rencana 30 November 2026: tampilan dokumen LED
+
+Rencana di `docs/RENCANA-30NOV-DOKUMEN.md` (D1–D6, branch `dokumen-led` dari `sinkron-ghalib`): LED tampil sebagai satu
+dokumen bergaya Word dari cover sampai lampiran, edit langsung tersimpan ke sub-bagian yang sama, revisi asesor
+tersorot di dokumen, alat per sub-bagian di panel samping, pratinjau persis PDF.
+
+Dikerjakan sebelum D1 (permintaan Adrianne):
+- "Petunjuk halaman ini" kini tertutup saat pertama dibuka (sebelumnya terbuka dan menyempitkan tampilan); pilihan
+  buka/tutup tetap diingat per halaman (`src/components/petunjuk.tsx`). Belum dicek di browser (perlu akun masuk).
+- Ikon hanya vektor lucide: tanda centang/titik teks di syarat layak (halaman penilaian) diganti `Check`/`Circle`.
