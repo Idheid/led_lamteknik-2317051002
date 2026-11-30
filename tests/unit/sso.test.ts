@@ -38,7 +38,7 @@ test("konfigurasi: bawaan mati dan mode akses; tiruan ditolak di produksi; domai
   assert.deepEqual([b.aktif, b.mode, b.appKey, b.urlMulai, b.domainEmailDitolak], [false, "akses", null, URL_MULAI_BAWAAN, []]);
   assert.equal(konfigurasiSso({ SSO_AKTIF: "true", SSO_MODE: "tiruan", NODE_ENV: "development" }).mode, "tiruan");
   assert.throws(() => konfigurasiSso({ SSO_MODE: "tiruan", NODE_ENV: "production" }), /tidak boleh dipakai di produksi/);
-  assert.throws(() => konfigurasiSso({ SSO_MODE: "cas" }), /SSO_MODE/);
+  assert.throws(() => konfigurasiSso({ SSO_MODE: "saml" }), /SSO_MODE/);
   assert.deepEqual(konfigurasiSso({ SSO_DOMAIN_EMAIL_DITOLAK: " @Students.Unila.ac.id, ,mhs.test " }).domainEmailDitolak, ["students.unila.ac.id", "mhs.test"]);
 });
 

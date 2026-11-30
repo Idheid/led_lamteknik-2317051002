@@ -3510,3 +3510,22 @@ usulan Claude:
   tugas per prodi), `lkps-rute.test.ts` (GET/POST/DELETE).
 - **Worker harus dijalankan ulang** (`npm run worker`) supaya antrean baru dikenal; tanpa worker tugas tetap "Menunggu
   antrean".
+
+## SSO Unila lewat CAS langsung (30 November 2026)
+
+Adrianne memberikan paket Laravel `unila/sso` (github.com/muhammadikhsan94/sso-unila, Pak Ihsan) dan bertanya apakah
+bisa dipakai di website ini. Paket itu hanya membungkus phpCAS (protokol standar CAS 2.0 ke `login.unila.ac.id/cas`),
+jadi alurnya ditulis ulang di Next.js sebagai penyedia ketiga `SSO_MODE="cas"`, tanpa `app_key`. Rincian sumber dan
+hasil uji di `docs/SSO-CAS-CATATAN.md`.
+
+- `src/modules/bersama/sso/cas.ts`: `login?service=`, validasi `serviceValidate` server-ke-server, atribut
+  `nm_pengguna`/`email`/`a_aktif` (sama dengan `SSO::getUser()`), `logout?service=`. `state` dibawa di alamat kembali;
+  sertifikat TLS CAS tetap diperiksa (paket PHP mematikannya). Tombol, aturan tolak, Tamu, sesi 8 jam, dan keluar
+  tidak berubah.
+- Uji ke CAS Unila tanpa login: alamat localhost dibalas 403 "Application not authorized" dan validasi tiket 500
+  "Unauthorized Service Access", jadi CAS memakai daftar alamat yang diizinkan. Menurut Adrianne website sudah
+  didaftarkan pembimbing kedua (UPA TIK); domain produksi belum ada di `.env` pengembangan sehingga belum diperiksa.
+- CAS tidak mengirim peran; mahasiswa ditolak lewat `SSO_DOMAIN_EMAIL_DITOLAK`. Bentuk nilai `a_aktif` belum
+  diketahui (diperiksa saat uji pertama).
+- Uji: `tests/unit/sso-cas.test.ts` (konfigurasi, URL, XML sukses/gagal, validasi dengan service yang sama persis,
+  aturan tolak).

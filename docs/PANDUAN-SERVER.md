@@ -210,7 +210,7 @@ dokumen, di-commit, atau dicetak di log. Token login hanya disimpan di memori se
 Ghalib) belum diputuskan.
 
 
-## 8. Login SSO Unila (API Manajemen Akses)
+## 8. Login SSO Unila (CAS Unila atau API Manajemen Akses)
 
 Login SSO mati secara bawaan (Rencana 18 Nov S3/S5). Tombol "Masuk dengan SSO Unila" di halaman masuk hanya tampil
 dan rute `/api/sso/*` hanya berjalan bila `SSO_AKTIF=true`. Login email dan kata sandi tetap berjalan seperti biasa.
@@ -218,7 +218,8 @@ dan rute `/api/sso/*` hanya berjalan bila `SSO_AKTIF=true`. Login email dan kata
 | Variabel | Isi |
 |---|---|
 | `SSO_AKTIF` | `true`/`false` (bawaan `false`) |
-| `SSO_MODE` | `akses` (bawaan). `tiruan` hanya untuk pengembangan dan ditolak bila `NODE_ENV=production` |
+| `SSO_MODE` | `cas` (CAS Unila langsung, disarankan), `akses` (bawaan, API Manajemen Akses). `tiruan` hanya untuk pengembangan dan ditolak bila `NODE_ENV=production` |
+| `SSO_URL_CAS` | mode `cas`; bawaan `https://login.unila.ac.id/cas` |
 | `SSO_APP_KEY` | `app_key` Manajemen Akses (rahasia) |
 | `SSO_URL_MULAI` | bawaan `https://akses.unila.ac.id/api/live/v1/auth/login/sso` |
 | `SSO_URL_KEMBALI` | URL absolut alamat kembali, misalnya `https://<domain>/api/sso/kembali` |
@@ -227,7 +228,22 @@ dan rute `/api/sso/*` hanya berjalan bila `SSO_AKTIF=true`. Login email dan kata
 
 Nilai variabel tidak boleh ditulis di dokumen, di-commit, atau dicetak di log.
 
-**Status 23 November 2026:** penyedia Access belum dikonfigurasi karena `docs/SSO-AKSES-CATATAN.md` belum berisi
+**CAS Unila langsung (30 November 2026, disarankan).** Sama dengan paket Laravel `unila/sso` dari Pak Ihsan
+(phpCAS, CAS 2.0, `login.unila.ac.id/cas`); tidak butuh `app_key`. Rincian dan sumber di `docs/SSO-CAS-CATATAN.md`.
+CAS Unila hanya menerima alamat yang sudah diizinkan (alamat lain dibalas "Application not authorized"). Isi di
+`.env.produksi`:
+
+```
+SSO_AKTIF="true"
+SSO_MODE="cas"
+SSO_URL_KEMBALI="https://<domain terdaftar>/api/sso/kembali"
+SSO_DOMAIN_EMAIL_DITOLAK="<domain email mahasiswa>"
+```
+
+Bila `SSO_URL_KEMBALI` kosong, dipakai `BETTER_AUTH_URL` + `/api/sso/kembali`. Uji pertama: klik "Masuk dengan SSO
+Unila"; bila halaman Unila menampilkan "Application not authorized", alamat itu (termasuk `?state=…`) belum diizinkan.
+
+**Status 23 November 2026 (mode `akses`):** penyedia Access belum dikonfigurasi karena `docs/SSO-AKSES-CATATAN.md` belum berisi
 parameter, cara validasi, dan atribut dari dokumentasi Access. Dengan `SSO_MODE=akses`, tombol SSO mengembalikan
 pengguna ke halaman masuk dengan pesan "Masuk lewat SSO gagal". Jadi di server produksi biarkan `SSO_AKTIF=false`
 sampai penyedia Access selesai.
