@@ -27,7 +27,7 @@ ditutup.
   - tidak ada → dibuatkan akun **Tamu** (hanya melihat Dashboard), dan Admin UPPS mendapat pemberitahuan;
   - mahasiswa, akun SSO yang tidak aktif, atau akun yang dinonaktifkan admin ditolak dengan pesan di halaman masuk.
 
-  Sesi dari SSO berlaku 8 jam dan berakhir saat browser ditutup. **Keluar** dari aplikasi juga mengeluarkan Anda dari
+  Sesi dari SSO berlaku 15 menit (sama dengan sesi SSO Unila) dan berakhir saat browser ditutup; sesudahnya masuk lagi lewat SSO. **Keluar** dari aplikasi juga mengeluarkan Anda dari
   SSO Unila, sehingga orang berikutnya di komputer yang sama harus memasukkan UNILA ID-nya sendiri.
 
 **Pemasangan pertama**: selama website belum punya admin, halaman login menampilkan formulir **Buat akun admin

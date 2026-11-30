@@ -3562,3 +3562,11 @@ hasil uji di `docs/SSO-CAS-CATATAN.md`.
   `login.unila.ac.id/cas/login`, dibalas 403 "Aplikasi Tidak Diizinkan Menggunakan SSO … belum terdaftar pada SSO
   Universitas Lampung. Hubungi pengelola aplikasi atau Helpdesk TIK Unila untuk mendaftarkannya." Login asli menunggu
   pendaftaran alamat `http://localhost:3000/api/sso/kembali` (laptop) atau domain server.
+
+### Sesi SSO 15 menit dan domain email mahasiswa (30 Nov 2026)
+
+- Keputusan Adrianne mengikuti Pak Tris (Pa tris 8 baris 271, sesi SSO Unila "cuma 15 menit"): sesi aplikasi dari
+  login SSO kini 15 menit tanpa perpanjangan (sebelumnya 8 jam, keputusan ⏸ S5). Login kata sandi tetap 7 hari.
+- Email mahasiswa Unila `<NPM>@students.unila.ac.id` (dari Adrianne): menjadi bawaan `SSO_DOMAIN_EMAIL_DITOLAK` bila
+  variabel tidak diisi; diisi kosong (`""`) berarti tidak ada domain yang ditolak. Akun mahasiswa yang login SSO
+  ditolak dengan "Akun mahasiswa tidak dapat masuk ke aplikasi ini."

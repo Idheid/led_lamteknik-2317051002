@@ -46,7 +46,7 @@ before(async () => {
   process.env.SSO_AKTIF = "true";
   process.env.SSO_MODE = "cas";
   process.env.BETTER_AUTH_URL = ASAL;
-  process.env.SSO_DOMAIN_EMAIL_DITOLAK = "students.unila.ac.id";
+  delete process.env.SSO_DOMAIN_EMAIL_DITOLAK; // bawaan students.unila.ac.id
   delete process.env.SSO_URL_KEMBALI;
   await bersihkanDb();
   await imporSeed();
@@ -108,9 +108,9 @@ test("SSO: dosen terdaftar masuk dengan perannya ke tujuan; sesi lewatSso; Accou
   assert.deepEqual(u.accounts.map((a) => a.providerId).sort(), ["credential", PENYEDIA_SSO]);
   assert.equal(u.sessions.length, 1);
   assert.equal(u.sessions[0].lewatSso, true);
-  // keputusan ⏸ S5: sesi SSO 8 jam, tidak diperpanjang saat dipakai
-  const sisaJam = (u.sessions[0].expiresAt.getTime() - Date.now()) / 3_600_000;
-  assert.ok(sisaJam > 7.9 && sisaJam <= 8, `sisa ${sisaJam} jam`);
+  // 30 Nov 2026: sesi SSO 15 menit (sama dengan sesi SSO Unila), tidak diperpanjang saat dipakai
+  const sisaMenit = (u.sessions[0].expiresAt.getTime() - Date.now()) / 60_000;
+  assert.ok(sisaMenit > 14.5 && sisaMenit <= 15, `sisa ${sisaMenit} menit`);
   assert.ok(r.cookie.some((c) => /dont_remember=/.test(c)), "cookie dont_remember (tanpa perpanjangan)");
   const jamSesi = r.cookie.map((c) => c.split(";")[0]).join("; ");
   await prisma.session.update({ where: { id: u.sessions[0].id }, data: { createdAt: new Date(Date.now() - 2 * 86_400_000), updatedAt: new Date(Date.now() - 2 * 86_400_000) } });

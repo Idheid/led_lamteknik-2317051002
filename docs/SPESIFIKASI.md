@@ -35,7 +35,7 @@ Kebutuhan fungsional:
 | KF-L4 | Akun dicocokkan hanya lewat UNILA ID (`User.usernameSso` = username SSO), tidak lewat email; SSO tidak mengubah peran | Sistem |
 | KF-L5 | Pengguna SSO yang belum terdaftar dibuatkan akun Tamu (tanpa sandi, Account `sso-unila`), lalu Admin UPPS diberi tahu | Sistem |
 | KF-L6 | Tolak: akun SSO tidak aktif, mahasiswa (status atau domain email `SSO_DOMAIN_EMAIL_DITOLAK`), akun aplikasi dinonaktifkan; tanpa membuat akun | Sistem |
-| KF-L7 | Sesi dari SSO 8 jam tanpa perpanjangan (berakhir saat browser ditutup); login kata sandi 7 hari | Sistem |
+| KF-L7 | Sesi dari SSO 15 menit tanpa perpanjangan, sama dengan sesi SSO Unila (berakhir saat browser ditutup); login kata sandi 7 hari | Sistem |
 | KF-L8 | Keluar menghapus sesi aplikasi; sesi dari SSO juga diarahkan ke alamat keluar SSO | Semua peran |
 | KF-L9 | Kelola akun: UNILA ID opsional dan unik, kolom Cara masuk (Sandi/SSO), penyaring Tamu baru, Ubah peran Tamu | Admin UPPS |
 | KF-L10 | Dashboard Tamu hanya baca: tanpa tombol aksi (Catat hasil, Ingatkan, Review LPMPP) dan tanpa email akun; alamat lain dialihkan ke Dashboard | Tamu |

@@ -32,6 +32,8 @@ export interface KonfigurasiSso {
   domainEmailDitolak: string[];
 }
 
+export const DOMAIN_MAHASISWA_BAWAAN = "students.unila.ac.id";
+
 export const URL_MULAI_BAWAAN = "https://akses.unila.ac.id/api/live/v1/auth/login/sso";
 
 /** Baca konfigurasi dari env. `SSO_MODE` bawaan `cas`. */
@@ -49,7 +51,9 @@ export function konfigurasiSso(env: Env = process.env): KonfigurasiSso {
       ?? (mode === "cas" && kosongNull(env.BETTER_AUTH_URL) ? `${kosongNull(env.BETTER_AUTH_URL)!.replace(/\/+$/, "")}/api/sso/kembali` : null),
     urlCas: kosongNull(env.SSO_URL_CAS) ?? URL_CAS_BAWAAN,
     urlKeluar: kosongNull(env.SSO_URL_KELUAR),
-    domainEmailDitolak: (env.SSO_DOMAIN_EMAIL_DITOLAK ?? "")
+    // email mahasiswa Unila: <NPM>@students.unila.ac.id (Adrianne, 30 Nov 2026). Tidak diisi → bawaan itu; diisi kosong
+    // ("") → tidak ada domain yang ditolak (mis. untuk mencoba SSO dengan akun mahasiswa)
+    domainEmailDitolak: (env.SSO_DOMAIN_EMAIL_DITOLAK ?? DOMAIN_MAHASISWA_BAWAAN)
       .split(",")
       .map((d) => d.trim().toLowerCase().replace(/^@/, ""))
       .filter(Boolean),

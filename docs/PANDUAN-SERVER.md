@@ -265,7 +265,8 @@ sampai penyedia Access selesai.
 
 Akun yang sudah ada dicocokkan **hanya lewat UNILA ID** (kolom di Kelola akun), tidak lewat email. Sebelum SSO
 dinyalakan, Admin UPPS sebaiknya mengisi UNILA ID (NIP/username SSO) akun dosen yang sudah ada, supaya mereka tidak
-masuk sebagai Tamu. Sesi dari SSO berlaku 8 jam.
+masuk sebagai Tamu. Sesi dari SSO berlaku 15 menit (sama dengan sesi SSO Unila, Pa tris 8 baris 271). Akun
+mahasiswa (`<NPM>@students.unila.ac.id`) ditolak; bawaan `SSO_DOMAIN_EMAIL_DITOLAK` adalah `students.unila.ac.id`.
 
 **Masuk otomatis (mode `cas`, opsional, `SSO_MASUK_OTOMATIS="true"`, bawaan mati):** bila browser sudah login SSO Unila (misalnya lewat "Login with SSO" di
 apps.unila.ac.id), membuka website ini langsung masuk tanpa form. Halaman masuk memeriksa diam-diam ke CAS

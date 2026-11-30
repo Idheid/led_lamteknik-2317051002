@@ -33,7 +33,8 @@ test("putuskan: semua cabang dan urutannya", () => {
 
 test("konfigurasi: bawaan mati dan mode cas; tiruan tidak ada lagi; domain dinormalkan", () => {
   const b = konfigurasiSso({});
-  assert.deepEqual([b.aktif, b.mode, b.appKey, b.urlMulai, b.domainEmailDitolak], [false, "cas", null, URL_MULAI_BAWAAN, []]);
+  assert.deepEqual([b.aktif, b.mode, b.appKey, b.urlMulai, b.domainEmailDitolak], [false, "cas", null, URL_MULAI_BAWAAN, ["students.unila.ac.id"]]);
+  assert.deepEqual(konfigurasiSso({ SSO_DOMAIN_EMAIL_DITOLAK: "" }).domainEmailDitolak, [], "diisi kosong = tidak ada yang ditolak");
   assert.equal(konfigurasiSso({ SSO_AKTIF: "true", SSO_MODE: "akses" }).mode, "akses");
   assert.throws(() => konfigurasiSso({ SSO_MODE: "tiruan" }), /SSO_MODE/);
   assert.throws(() => konfigurasiSso({ SSO_MODE: "saml" }), /SSO_MODE/);
