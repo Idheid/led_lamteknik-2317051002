@@ -39,7 +39,17 @@ export function opsiCookieDicoba(produksi = process.env.NODE_ENV === "production
   return { httpOnly: true, secure: produksi, sameSite: "lax" as const, path: "/", maxAge: LAMA_DICOBA_DETIK };
 }
 
-/** Halaman masuk perlu memeriksa sesi SSO diam-diam? Hanya mode CAS, tanpa galat/keluar, dan belum dicoba. */
-export function perluPeriksaSsoDiam(x: { aktif: boolean; mode: string; galat?: unknown; keluar?: unknown; sudahDicoba: boolean }): boolean {
-  return x.aktif && x.mode === "cas" && !x.galat && !x.keluar && !x.sudahDicoba;
+/**
+ * Halaman masuk perlu memeriksa sesi SSO diam-diam? Hanya bila `SSO_MASUK_OTOMATIS=true` (bawaan mati, 30 Nov 2026:
+ * alur transkrip Pak Ikhsan 9 baris 86–90 memakai tombol SSO di bawah form login; di alamat yang belum diizinkan CAS,
+ * pemeriksaan otomatis menahan pengguna di halaman "Application not authorized"), mode CAS, tanpa galat/keluar, dan
+ * belum dicoba.
+ */
+export function perluPeriksaSsoDiam(x: { aktif: boolean; otomatis: boolean; mode: string; galat?: unknown; keluar?: unknown; sudahDicoba: boolean }): boolean {
+  return x.aktif && x.otomatis && x.mode === "cas" && !x.galat && !x.keluar && !x.sudahDicoba;
+}
+
+/** `SSO_MASUK_OTOMATIS=true`: periksa sesi SSO Unila diam-diam saat halaman masuk dibuka. */
+export function ssoMasukOtomatis(env: Record<string, string | undefined> = process.env): boolean {
+  return (env.SSO_MASUK_OTOMATIS ?? "").trim().toLowerCase() === "true";
 }

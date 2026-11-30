@@ -7,7 +7,7 @@ import { ambilFakultas } from "@/modules/bersama/data/organisasi";
 import { perluAdminPertama } from "@/modules/bersama/data/pemasangan";
 import { cookies } from "next/headers";
 import { konfigurasiSso, ssoAktif } from "@/modules/bersama/sso/konfigurasi";
-import { COOKIE_DICOBA, perluPeriksaSsoDiam } from "@/modules/bersama/sso/state";
+import { COOKIE_DICOBA, perluPeriksaSsoDiam, ssoMasukOtomatis } from "@/modules/bersama/sso/state";
 import { pesanGalatSso } from "@/modules/bersama/sso/pesan";
 import { FormLogin } from "./form-login";
 import { FormAdminPertama } from "./form-admin-pertama";
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Masuk" };
  * ponsel; kanan form. Kiri (permintaan Adrianne 23 Nov 2026, mengubah aturan "tanpa foto/logo" di rencana): foto latar
  * dan logo LAM Teknik dalam lingkaran seperti apps.unila.ac.id, bila berkasnya ada di public/login/; bila belum, panel
  * biru identitas aplikasi. Tombol SSO hanya bila SSO_AKTIF=true; pesan galat SSO dari `?galat=<kode>` teks tetap.
- * Mode CAS: sebelum form tampil, sesi SSO Unila yang sudah ada diperiksa diam-diam (lihat `perluPeriksaSsoDiam`).
+ * Mode CAS dengan SSO_MASUK_OTOMATIS=true: sesi SSO Unila yang sudah ada diperiksa diam-diam (`perluPeriksaSsoDiam`).
  */
 export default async function HalamanLogin({ searchParams }: PageProps<"/login">) {
   const p = await ambilPengguna();
@@ -34,7 +34,7 @@ export default async function HalamanLogin({ searchParams }: PageProps<"/login">
   } catch {
     mode = "";
   }
-  if (perluPeriksaSsoDiam({ aktif: ssoAktif(), mode, galat, keluar, sudahDicoba })) {
+  if (perluPeriksaSsoDiam({ aktif: ssoAktif(), otomatis: ssoMasukOtomatis(), mode, galat, keluar, sudahDicoba })) {
     redirect(`/api/sso/mulai?diam=1${typeof ke === "string" ? `&ke=${encodeURIComponent(ke)}` : ""}`);
   }
   // revisi 23 Okt 2026: pemasangan pertama membuat admin dari sini, bukan dari .env

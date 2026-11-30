@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { domainEmail, putuskan } from "../../src/modules/bersama/sso/aturan";
 import { URL_MULAI_BAWAAN, konfigurasiSso } from "../../src/modules/bersama/sso/konfigurasi";
-import { perluPeriksaSsoDiam, stateCocok, tujuanAman } from "../../src/modules/bersama/sso/state";
+import { perluPeriksaSsoDiam, ssoMasukOtomatis, stateCocok, tujuanAman } from "../../src/modules/bersama/sso/state";
 import type { HasilSso } from "../../src/modules/bersama/sso/penyedia";
 
 /** Rencana 18 Nov S5: aturan login SSO, konfigurasi, state; 30 Nov 2026: penyedia tiruan dihapus, CAS bawaan. */
@@ -50,8 +50,11 @@ test("state dan tujuan: waktu konstan, kosong ditolak, hanya jalur dalam aplikas
   for (const x of ["//jahat.test", "/\\jahat.test", "https://jahat.test", "/login", "/api/sso/mulai", "", null]) assert.equal(tujuanAman(x), null, String(x));
 });
 
-test("periksa diam: hanya mode cas, tanpa galat/keluar, belum dicoba", () => {
-  const dasar = { aktif: true, mode: "cas", sudahDicoba: false };
+test("periksa diam: hanya bila SSO_MASUK_OTOMATIS=true, mode cas, tanpa galat/keluar, belum dicoba", () => {
+  assert.equal(ssoMasukOtomatis({}), false);
+  assert.equal(ssoMasukOtomatis({ SSO_MASUK_OTOMATIS: "true" }), true);
+  const dasar = { aktif: true, otomatis: true, mode: "cas", sudahDicoba: false };
+  assert.equal(perluPeriksaSsoDiam({ ...dasar, otomatis: false }), false);
   assert.equal(perluPeriksaSsoDiam(dasar), true);
   assert.equal(perluPeriksaSsoDiam({ ...dasar, aktif: false }), false);
   assert.equal(perluPeriksaSsoDiam({ ...dasar, mode: "akses" }), false);

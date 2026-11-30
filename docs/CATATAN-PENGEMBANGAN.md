@@ -3547,3 +3547,18 @@ hasil uji di `docs/SSO-CAS-CATATAN.md`.
 - **Batasan:** di alamat yang belum diizinkan CAS, pemeriksaan otomatis berhenti di halaman Unila "Application not
   authorized". `SSO_AKTIF=true` hanya di domain yang sudah didaftarkan; di laptop `.env` Adrianne masih
   `SSO_MODE="tiruan"` (kini tidak sah) dan localhost belum diizinkan, jadi di laptop sebaiknya `SSO_AKTIF="false"`.
+
+### Cocokkan dengan transkrip Pak Ikhsan 9; masuk otomatis jadi opsional (30 Nov 2026)
+
+- Transkrip "Pak ikhsan 9" baris 54–90: paket `unila/sso` (server CAS), atribut username/nama pengguna/email/status
+  aktif; klik SSO → belum login dilempar ke login Unila → kembali → cek username SSO di tabel pengguna → buat sesi
+  aplikasi → dashboard; halaman login punya tombol SSO di bawah form. Sama dengan penyedia `cas`.
+- "Cek setiap 5 menit" (Pa tris 8 baris 208) adalah cek token WS API (sudah: `check-token` tiap 5 menit), bukan SSO.
+  Pa tris 8 baris 271: sesi SSO hanya 15 menit, jadi aplikasi membuat sesi sendiri (di sini 8 jam); SSO tidak dicek
+  ulang berkala.
+- Masuk otomatis (CAS `gateway`) tidak ada di alur Pak Ikhsan dan menahan pengguna di halaman galat Unila bila alamat
+  belum diizinkan, jadi kini opsional: `SSO_MASUK_OTOMATIS="true"` (bawaan mati).
+- Cek browser di laptop (`SSO_AKTIF=true`, `SSO_MODE=cas`): tombol "Masuk dengan SSO Unila" membuka
+  `login.unila.ac.id/cas/login`, dibalas 403 "Aplikasi Tidak Diizinkan Menggunakan SSO … belum terdaftar pada SSO
+  Universitas Lampung. Hubungi pengelola aplikasi atau Helpdesk TIK Unila untuk mendaftarkannya." Login asli menunggu
+  pendaftaran alamat `http://localhost:3000/api/sso/kembali` (laptop) atau domain server.
